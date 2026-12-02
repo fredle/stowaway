@@ -132,6 +132,23 @@ photo-permission declaration; same behaviour here.
   stages the screens from image files (no photo access needed); `-demoThemes`
   no longer lets `refreshMetadataCounts` overwrite its staged counts.
 
+## Sample photos (built)
+
+A bundled pack so the game is playable without photo access. Sources and licence: `SAMPLE_PHOTOS.md`.
+
+- 24 Unsplash-licensed JPEGs (longest side 1280, no EXIF, under 6 MB total) in
+  `ios/App/Resources/SamplePhotos/`, bundled as a folder reference (`project.yml`).
+- `SamplePhotos` (`ios/App/Photos/SamplePhotos.swift`): `pick(count:gameSize:)` returns distinct
+  random photos, those from the previous sample game last (remembered in UserDefaults), and
+  `load(_:)`. No PhotoKit use, so no permission prompt.
+- `GameSession.startSamples()`: like `start()` (current difficulty decides the photo count, same
+  `RoundBuilder`, scoring, collection, best score, Challenge a friend), but no theme, no
+  `ThemeAccess`, `isSample` true. Play again on the summary replays a sample game.
+- Entry points: "Play with sample photos" on NoAccessView and NoPhotosView, and on Home under Play
+  only when access is denied/restricted (not on first launch, where Play asks for access).
+  Themes, Today's hunt and Rediscover stay library-only.
+- The game bar shows a small "Sample photo" label. DEBUG launch argument `-samples`.
+
 ## Evidence of demand
 
 - Hidden-object is a top-grossing casual genre (June's Journey and others).

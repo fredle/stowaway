@@ -23,7 +23,12 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App
+      - path: App
+        excludes:
+          - Resources/SamplePhotos/**
+      # Bundled sample photos (SAMPLE_PHOTOS.md), copied as a folder: SamplePhotos/sample-NN.jpg.
+      - path: App/Resources/SamplePhotos
+        type: folder
     info:
       path: App/Info.plist
       properties:

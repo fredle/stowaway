@@ -35,6 +35,8 @@ enum GamePhase: Equatable {
     @Published private(set) var difficulty: Difficulty = .normal
     /// Easy only: the area around the creature glows once the round is old enough.
     @Published private(set) var glowing = false
+    /// The current game uses the bundled sample photos, not the player's library.
+    @Published private(set) var isSample = false
 
     /// Length of a round in the current game, seconds.
     var roundSeconds: Double { difficulty.roundSeconds }
@@ -114,6 +116,28 @@ enum GamePhase: Equatable {
         }
         refs = picked
         roundCount = min(difficulty.photosPerGame, picked.count)
+        await advance(gen: gen)
+    }
+
+    /// A game from the bundled sample photos: no photo access, no permission
+    /// prompt, no theme. Same rules, rounds, scoring and records as `start()`.
+    func startSamples() async {
+        generation += 1
+        let gen = generation
+        cancelTasks()
+        resetState()
+        isSample = true
+        difficulty = Difficulty.stored
+        timeLeft = difficulty.roundSeconds
+        roundCount = difficulty.photosPerGame
+        phase = .preparing
+        // A few spare photos in case one fails to build, as in a library game.
+        refs = SamplePhotos.pick(count: difficulty.photosPerGame + 4, gameSize: difficulty.photosPerGame)
+        guard !refs.isEmpty else {
+            phase = .failed(.noPhotos)
+            return
+        }
+        roundCount = min(difficulty.photosPerGame, refs.count)
         await advance(gen: gen)
     }
 
@@ -223,6 +247,7 @@ enum GamePhase: Equatable {
         difficulty = .normal
         glowing = false
         isDailyHunt = false
+        isSample = false
         roundDates = [:]
     }
 
@@ -239,7 +264,13 @@ enum GamePhase: Equatable {
             while let self, !Task.isCancelled, self.generation == gen, self.cursor < self.refs.count {
                 let ref = self.refs[self.cursor]
                 self.cursor += 1
-                guard let image = await self.library.load(ref) else { continue }
+                let loaded: UIImage?
+                if self.isSample {
+                    loaded = await SamplePhotos.load(ref)
+                } else {
+                    loaded = await self.library.load(ref)
+                }
+                guard let image = loaded else { continue }
                 if Task.isCancelled || self.generation != gen { return nil }
                 if let built = await RoundBuilder.build(from: image, difficulty: self.difficulty) {
                     if self.generation == gen, let date = ref.creationDate { self.roundDates[built.id] = date }

@@ -95,6 +95,8 @@ struct ContentView: View {
         .task {
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-autoplay") { await session.start() }
+            // `-samples`: starts a game from the bundled sample photos (no photo access).
+            if args.contains("-samples") { await session.startSamples() }
             if args.contains("-demoThemes") { themes.debugStage() }
             // `-themeDebug`: prints theme label identifiers (kept/dropped), index progress and counts.
             if args.contains("-themeDebug") { await themes.debugDump() }

@@ -101,6 +101,8 @@ struct SummaryView: View {
                     Task {
                         if let theme = session.theme {
                             await purchases.play(theme, isDailyHunt: false, in: session)
+                        } else if session.isSample {
+                            await session.startSamples()
                         } else {
                             await session.start()
                         }

@@ -18,6 +18,12 @@ struct GameView: View {
                     .foregroundStyle(Theme.secondary)
                     .padding(.bottom, 6)
             }
+            if session.isSample {
+                Label("sample.label", systemImage: "photo")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.secondary)
+                    .padding(.bottom, 6)
+            }
             timerBar
             photoArea
         }

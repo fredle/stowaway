@@ -6,6 +6,7 @@ struct HomeView: View {
     @EnvironmentObject private var store: GameStore
     @EnvironmentObject private var book: ShareBook
     @EnvironmentObject private var themes: ThemeModel
+    @EnvironmentObject private var library: PhotoLibrary
     @AppStorage(ShareClient.seenChallengeKey) private var seenChallenge = false
     @AppStorage(Difficulty.storageKey) private var difficultyRaw = Difficulty.normal.rawValue
 
@@ -36,6 +37,17 @@ struct HomeView: View {
                         Text("home.play")
                     }
                     .buttonStyle(Theme.PrimaryButtonStyle(large: true))
+
+                    // Only once photo access was refused; before that, Play asks for it.
+                    if library.access == .denied {
+                        Button {
+                            Task { await session.startSamples() }
+                        } label: {
+                            Label("sample.play", systemImage: "photo.on.rectangle")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(Theme.SecondaryButtonStyle())
+                    }
 
                     difficultyPicker
 

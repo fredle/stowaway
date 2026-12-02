@@ -96,6 +96,7 @@ struct NoAccessView: View {
                 Text("noaccess.button")
             }
             .buttonStyle(Theme.PrimaryButtonStyle())
+            SamplePlayButton()
             Button {
                 session.quit()
             } label: {
@@ -104,6 +105,22 @@ struct NoAccessView: View {
             }
             .buttonStyle(Theme.SecondaryButtonStyle())
         }
+    }
+}
+
+/// "Play with sample photos": a game from the bundled pack, no photo access needed.
+@MainActor
+struct SamplePlayButton: View {
+    @EnvironmentObject private var session: GameSession
+
+    var body: some View {
+        Button {
+            Task { await session.startSamples() }
+        } label: {
+            Label("sample.play", systemImage: "photo.on.rectangle")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(Theme.PrimaryButtonStyle())
     }
 }
 
@@ -116,12 +133,14 @@ struct NoPhotosView: View {
         MessageScreenView(systemImage: "photo",
                           titleKey: "nophotos.title",
                           bodyKey: "nophotos.body") {
+            SamplePlayButton()
             Button {
                 session.quit()
             } label: {
                 Text("common.back")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(Theme.PrimaryButtonStyle())
+            .buttonStyle(Theme.SecondaryButtonStyle())
         }
     }
 }

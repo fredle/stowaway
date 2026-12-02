@@ -36,6 +36,11 @@ the scenes: endless and personal.
   photos" button per section that starts the matching hunt (themed hunts follow
   the same unlock rules as the Themes screen; browsing never needs a purchase).
   Works with limited photo access. Code in `ios/App/Rediscover/`.
+- Sample photos: 24 bundled Unsplash photos (see `SAMPLE_PHOTOS.md`) for players who decline
+  photo access or have too few photos. "Play with sample photos" appears on the no-access and
+  too-few-photos screens, and on Home once access has been refused. Same rounds, difficulty,
+  scoring and collection; the game bar shows "Sample photo". Never triggers the permission prompt.
+  DEBUG launch argument `-samples` starts a sample game.
 - Haptics on find, miss and time-out. Dark theme, Dynamic Type supported.
 - 14 languages: English, German, French, Spanish, Italian, Portuguese, Dutch,
   Polish, Turkish, Russian, Japanese, Korean, Simplified and Traditional Chinese.
@@ -48,7 +53,8 @@ the scenes: endless and personal.
 
 The first time you press Play the app asks for read access to your photo
 library. Full or limited access both work. If you decline, the app explains
-why it needs access and offers a button that opens Settings.
+why it needs access and offers a button that opens Settings. It also offers a game with the
+bundled sample photos.
 
 ## Where data lives
 
