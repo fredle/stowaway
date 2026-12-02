@@ -11,6 +11,15 @@ var stage = $('stage'), view = $('view'), ring = $('ring'), img = $('img');
 var cam = { x: 0, y: 0, z: 1, base: 1 };
 var running = false, startAt = 0, penalty = 0, raf = 0, result = null;
 
+function track(type) {
+  try {
+    var b = new Blob([JSON.stringify({ type: type })], { type: 'application/json' });
+    if (!navigator.sendBeacon || !navigator.sendBeacon('/api/challenges/' + C.id + '/event', b)) {
+      fetch('/api/challenges/' + C.id + '/event', { method: 'POST', body: b, keepalive: true }).catch(function () {});
+    }
+  } catch (x) {}
+}
+track('open');
 function show(name) {
   ['intro', 'game', 'end'].forEach(function (n) { $(n).hidden = n !== name; });
   document.body.className = name === 'game' ? 'playing' : '';
@@ -123,6 +132,7 @@ startBtn.addEventListener('click', function () {
   show('game');
   fitView();
   running = true; penalty = 0; startAt = performance.now();
+  track('start');
   raf = requestAnimationFrame(tick);
 });
 ring.style.left = (C.x - C.radius) + 'px'; ring.style.top = (C.y - C.radius) + 'px';
@@ -133,6 +143,7 @@ function finish(found) {
   running = false; cancelAnimationFrame(raf);
   var secs = found ? Math.round(Math.min(LIMIT, elapsed()) * 10) / 10 : LIMIT;
   result = { found: found, seconds: secs };
+  track(found ? 'found' : 'timeout');
   ring.style.display = 'block';
   if (!found) { $('fill').style.width = '0%'; $('secs').textContent = '0'; }
   setTimeout(showEnd, found ? 900 : 1500);
@@ -143,6 +154,12 @@ function showEnd() {
   if (C.senderSeconds !== null && C.senderSeconds !== undefined) {
     $('cmp').textContent = f(S.senderTime, { name: C.senderName || S.friend, s: Number(C.senderSeconds).toFixed(1) });
   } else $('cmp').hidden = true;
+  var total = (C.played || 0) + 1;
+  if (result.found && total > 1) {
+    var place = 1 + (C.times || []).filter(function (s) { return s < result.seconds; }).length;
+    $('rank').textContent = f(S.rank, { rank: place, total: total });
+    $('rank').hidden = false;
+  }
   var tr = $('thumbRing');
   tr.style.left = ((C.x - C.radius) / C.width * 100) + '%';
   tr.style.top = ((C.y - C.radius) / C.height * 100) + '%';
@@ -155,6 +172,7 @@ function post(path, body) {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
   });
 }
+$('storeBtn').addEventListener('click', function () { track('store'); });
 var sendBtn = $('sendBtn'), sendNote = $('sendNote');
 sendBtn.addEventListener('click', function () {
   if (!result || sendBtn.disabled) return;

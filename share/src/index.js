@@ -1,7 +1,7 @@
 // Stowaway share server: Cloudflare Worker (R2 + KV), plain ES modules.
 import {
   ORIGIN, ID_RE, MAX_IMAGE, MAX_TEASER, MAX_META, MAX_JSON_BODY, MAX_RESULTS, CREATES_PER_DAY,
-  generateId, generateToken, sha256Hex, safeEqual, bearer, expiresAtFrom, isoNoMs, isExpired, utcDay, isJpeg,
+  EVENT_TYPES, generateId, generateToken, sha256Hex, safeEqual, bearer, expiresAtFrom, isoNoMs, isExpired, utcDay, isJpeg,
   validateMeta, validateResult, validateReport, json, err,
 } from './util.js';
 import { pickLang } from './i18n.js';
@@ -54,6 +54,60 @@ async function blobBytes(v) {
   return new Uint8Array(await v.arrayBuffer());
 }
 const isBlob = (v) => v && typeof v === 'object' && typeof v.arrayBuffer === 'function' && typeof v.size === 'number';
+
+// ---------- counters ----------
+
+const JSON_META = { httpMetadata: { contentType: 'application/json' } };
+
+/**
+ * Add one to a field of a small JSON object in R2. The write is conditional on
+ * the etag we read, so two visitors at once do not lose a count; after a few
+ * collisions it gives up (counts are for trends, not billing).
+ */
+export async function bump(env, objKey, field) {
+  try {
+    for (let i = 0; i < 4; i++) {
+      const obj = await env.SHARES.get(objKey);
+      let data = {};
+      if (obj) { try { data = JSON.parse(await obj.text()) || {}; } catch { data = {}; } }
+      data[field] = (Number(data[field]) || 0) + 1;
+      const opts = obj && obj.etag ? { ...JSON_META, onlyIf: { etagMatches: obj.etag } } : JSON_META;
+      const done = await env.SHARES.put(objKey, JSON.stringify(data), opts);
+      if (done !== null) return true;
+    }
+  } catch (e) {
+    console.error('bump', objKey, field, e && e.message ? e.message : e);
+  }
+  return false;
+}
+
+/** Count an event for the day (all challenges) and, when given, for one challenge. */
+async function count(env, type, id) {
+  const jobs = [bump(env, `stats/${utcDay()}.json`, type)];
+  if (id) jobs.push(bump(env, key(id, 'stats.json'), type));
+  await Promise.all(jobs);
+}
+
+async function readStats(env, id) {
+  const out = Object.fromEntries(EVENT_TYPES.map((k) => [k, 0]));
+  const obj = await env.SHARES.get(key(id, 'stats.json'));
+  if (!obj) return out;
+  try {
+    const d = JSON.parse(await obj.text());
+    for (const k of EVENT_TYPES) out[k] = Number(d[k]) || 0;
+  } catch { /* keep zeros */ }
+  return out;
+}
+
+async function postEvent(request, env, id) {
+  const r = await loadPublic(env, id);
+  if (!r.meta) return gone(r);
+  const b = await readJsonBody(request);
+  if (b.tooLarge) return err(413, 'too_large');
+  if (b.bad || !b.value || !EVENT_TYPES.includes(b.value.type)) return err(400, 'bad_request');
+  await count(env, b.value.type, id);
+  return new Response(null, { status: 204 });
+}
 
 // ---------- API ----------
 
@@ -110,6 +164,7 @@ async function createChallenge(request, env) {
   await env.SHARES.put(key(id, 'teaser.jpg'), teaserBytes, jpg);
   await env.SHARES.put(key(id, 'meta.json'), JSON.stringify(meta), { httpMetadata: { contentType: 'application/json' } });
   await env.LIMITS.put(limitKey, String(used + 1), { expirationTtl: 2 * 86400 });
+  await count(env, 'created');
   return json(201, { id, url: `${ORIGIN}/c/${id}`, ownerToken, expiresAt: meta.expiresAt });
 }
 
@@ -154,6 +209,7 @@ async function ownerResults(request, env, id) {
   return json(200, {
     results: r.meta.results.map((x) => ({ name: x.name || '', found: x.found, seconds: x.seconds, source: x.source, at: x.at })),
     reported: !!r.meta.reported,
+    stats: await readStats(env, id),
     expiresAt: r.meta.expiresAt,
   });
 }
@@ -162,7 +218,7 @@ async function deleteChallenge(request, env, id) {
   const r = await loadChallenge(env, id);
   if (!r.meta) return err(404, 'not_found');
   if (!(await ownerOk(request, r.meta))) return err(401, 'unauthorized');
-  await env.SHARES.delete([key(id, 'image.jpg'), key(id, 'teaser.jpg'), key(id, 'meta.json')]);
+  await env.SHARES.delete([key(id, 'image.jpg'), key(id, 'teaser.jpg'), key(id, 'meta.json'), key(id, 'stats.json')]);
   return new Response(null, { status: 204 });
 }
 
@@ -237,6 +293,9 @@ export async function handle(request, env) {
     if (method === 'POST') return postResult(request, env, m[1]);
     if (method === 'GET') return ownerResults(request, env, m[1]);
     return methodNotAllowed('GET, POST');
+  }
+  if ((m = /^\/api\/challenges\/([^/]+)\/event$/.exec(path))) {
+    return method === 'POST' ? postEvent(request, env, m[1]) : methodNotAllowed('POST');
   }
   if ((m = /^\/api\/challenges\/([^/]+)\/report$/.exec(path))) {
     return method === 'POST' ? reportChallenge(request, env, m[1]) : methodNotAllowed('POST');

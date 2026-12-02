@@ -92,6 +92,10 @@ const en = {
   priv4: 'A friend who plays can type a first name. It is sent to the sender together with their time. There are no accounts, no ads and no tracking. To limit abuse we briefly keep a counter per IP address, which expires after two days.',
   priv5: 'Anyone can report a challenge from its page. A reported challenge is hidden at once and the report is kept for review.',
   priv6: 'The anonymous feedback note in the app sends only the text you write. To contact us, use the feedback note in the app.',
+  priv7: 'We count how often a challenge page is opened and played. These are plain totals, not linked to any person or device.',
+  ctaBack: 'Hide one for {name}',
+  backText: 'Your turn. Hide a creature in one of your own photos and send it back.',
+  rank: 'Place {rank} of {total} so far.',
 };
 
 const T = { en };
@@ -133,6 +137,10 @@ T.de = {
   priv4: 'Ein Freund, der mitspielt, kann einen Vornamen eingeben. Er wird zusammen mit seiner Zeit an den Absender geschickt. Es gibt keine Konten, keine Werbung und kein Tracking. Gegen Missbrauch speichern wir kurz einen Zähler pro IP-Adresse, der nach zwei Tagen verfällt.',
   priv5: 'Jeder kann eine Challenge auf ihrer Seite melden. Eine gemeldete Challenge wird sofort ausgeblendet, die Meldung wird zur Prüfung aufbewahrt.',
   priv6: 'Die anonyme Feedback-Notiz in der App sendet nur den Text, den du schreibst. Um uns zu kontaktieren, nutze die Feedback-Notiz in der App.',
+  priv7: 'Wir zählen, wie oft eine Challenge-Seite geöffnet und gespielt wird. Das sind reine Summen, die keiner Person und keinem Gerät zugeordnet sind.',
+  ctaBack: 'Versteck eins für {name}',
+  backText: 'Du bist dran. Versteck ein Wesen in einem deiner eigenen Fotos und schick es zurück.',
+  rank: 'Bisher Platz {rank} von {total}.',
 };
 
 T.fr = {
@@ -172,6 +180,10 @@ T.fr = {
   priv4: 'Un ami qui joue peut saisir un prénom. Il est envoyé à l’expéditeur avec son temps. Il n’y a ni compte, ni publicité, ni suivi. Pour limiter les abus, nous gardons brièvement un compteur par adresse IP, qui expire après deux jours.',
   priv5: 'Chacun peut signaler un défi depuis sa page. Un défi signalé est masqué immédiatement et le signalement est conservé pour examen.',
   priv6: 'La note de commentaires anonyme de l’app n’envoie que le texte que vous écrivez. Pour nous contacter, utilisez la note de commentaires dans l’app.',
+  priv7: 'Nous comptons combien de fois une page de défi est ouverte et jouée. Ce sont de simples totaux, sans lien avec une personne ou un appareil.',
+  ctaBack: 'Cachez-en une pour {name}',
+  backText: 'À vous de jouer. Cachez une créature dans l’une de vos photos et renvoyez-la.',
+  rank: 'Place {rank} sur {total} pour l’instant.',
 };
 
 T.es = {
@@ -211,6 +223,10 @@ T.es = {
   priv4: 'Un amigo que juega puede escribir su nombre. Se envía a quien creó el reto junto con su tiempo. No hay cuentas, ni anuncios, ni seguimiento. Para limitar abusos guardamos brevemente un contador por dirección IP, que caduca a los dos días.',
   priv5: 'Cualquiera puede denunciar un reto desde su página. Un reto denunciado se oculta al instante y la denuncia se conserva para revisarla.',
   priv6: 'La nota de comentarios anónima de la app solo envía el texto que escribes. Para contactarnos, usa la nota de comentarios de la app.',
+  priv7: 'Contamos cuántas veces se abre y se juega una página de reto. Son simples totales, sin relación con ninguna persona ni dispositivo.',
+  ctaBack: 'Esconde una para {name}',
+  backText: 'Te toca. Esconde una criatura en una de tus fotos y envíala de vuelta.',
+  rank: 'Puesto {rank} de {total} por ahora.',
 };
 
 T.it = {
@@ -250,6 +266,10 @@ T.it = {
   priv4: 'Un amico che gioca può scrivere il proprio nome. Viene inviato a chi ha creato la sfida insieme al suo tempo. Non ci sono account, pubblicità né tracciamento. Per limitare gli abusi conserviamo brevemente un contatore per indirizzo IP, che scade dopo due giorni.',
   priv5: 'Chiunque può segnalare una sfida dalla sua pagina. Una sfida segnalata viene nascosta subito e la segnalazione viene conservata per la revisione.',
   priv6: 'La nota di feedback anonima nell’app invia solo il testo che scrivi. Per contattarci usa la nota di feedback nell’app.',
+  priv7: 'Contiamo quante volte una pagina di sfida viene aperta e giocata. Sono semplici totali, non collegati a persone o dispositivi.',
+  ctaBack: 'Nascondine una per {name}',
+  backText: 'Tocca a te. Nascondi una creatura in una delle tue foto e rimandala.',
+  rank: 'Posizione {rank} su {total} per ora.',
 };
 
 T.pt = {
@@ -289,6 +309,10 @@ T.pt = {
   priv4: 'Um amigo que joga pode digitar o primeiro nome. Ele é enviado a quem criou o desafio junto com o tempo. Não há contas, anúncios nem rastreamento. Para limitar abusos, guardamos por pouco tempo um contador por endereço IP, que expira após dois dias.',
   priv5: 'Qualquer pessoa pode denunciar um desafio na página dele. Um desafio denunciado fica oculto na hora e a denúncia é guardada para análise.',
   priv6: 'A nota de feedback anônima no app envia apenas o texto que você escrever. Para falar conosco, use a nota de feedback no app.',
+  priv7: 'Contamos quantas vezes uma página de desafio é aberta e jogada. São apenas totais, sem ligação a nenhuma pessoa ou aparelho.',
+  ctaBack: 'Esconda uma para {name}',
+  backText: 'É a sua vez. Esconda uma criatura numa das suas fotos e envie de volta.',
+  rank: 'Posição {rank} de {total} até agora.',
 };
 
 T.nl = {
@@ -328,6 +352,10 @@ T.nl = {
   priv4: 'Een vriend die meespeelt kan een voornaam invullen. Die wordt samen met de tijd naar de afzender gestuurd. Er zijn geen accounts, geen advertenties en geen tracking. Tegen misbruik bewaren we kort een teller per IP-adres, die na twee dagen vervalt.',
   priv5: 'Iedereen kan een uitdaging melden via de pagina ervan. Een gemelde uitdaging wordt meteen verborgen en de melding wordt bewaard voor beoordeling.',
   priv6: 'De anonieme feedbacknotitie in de app verstuurt alleen de tekst die je schrijft. Neem contact met ons op via de feedbacknotitie in de app.',
+  priv7: 'We tellen hoe vaak een uitdagingspagina wordt geopend en gespeeld. Dat zijn alleen totalen, niet gekoppeld aan een persoon of apparaat.',
+  ctaBack: 'Verstop er een voor {name}',
+  backText: 'Jouw beurt. Verstop een wezentje in een van je eigen foto’s en stuur het terug.',
+  rank: 'Plaats {rank} van {total} tot nu toe.',
 };
 
 T.pl = {
@@ -367,6 +395,10 @@ T.pl = {
   priv4: 'Znajomy, który gra, może wpisać imię. Zostanie ono wysłane nadawcy razem z jego czasem. Nie ma kont, reklam ani śledzenia. By ograniczyć nadużycia, krótko przechowujemy licznik dla adresu IP, który wygasa po dwóch dniach.',
   priv5: 'Każdy może zgłosić wyzwanie na jego stronie. Zgłoszone wyzwanie jest od razu ukrywane, a zgłoszenie zachowujemy do sprawdzenia.',
   priv6: 'Anonimowa notatka opinii w aplikacji wysyła tylko napisany przez ciebie tekst. Aby się z nami skontaktować, użyj notatki opinii w aplikacji.',
+  priv7: 'Liczymy, ile razy strona wyzwania została otwarta i rozegrana. To same sumy, niepowiązane z żadną osobą ani urządzeniem.',
+  ctaBack: 'Ukryj jedno w odpowiedzi: {name}',
+  backText: 'Twoja kolej. Ukryj stworzenie na jednym ze swoich zdjęć i odeślij.',
+  rank: 'Na razie miejsce {rank} z {total}.',
 };
 
 T.tr = {
@@ -406,6 +438,10 @@ T.tr = {
   priv4: 'Oynayan bir arkadaş adını yazabilir. Bu, süresiyle birlikte gönderene iletilir. Hesap, reklam ve izleme yoktur. Kötüye kullanımı sınırlamak için IP adresi başına kısa süreli bir sayaç tutarız; iki gün sonra silinir.',
   priv5: 'Herkes bir meydan okumayı sayfasından bildirebilir. Bildirilen meydan okuma hemen gizlenir ve bildirim incelenmek üzere saklanır.',
   priv6: 'Uygulamadaki anonim geri bildirim notu yalnızca yazdığın metni gönderir. Bize ulaşmak için uygulamadaki geri bildirim notunu kullan.',
+  priv7: 'Bir meydan okuma sayfasının kaç kez açıldığını ve oynandığını sayıyoruz. Bunlar yalnızca toplamlardır; hiçbir kişi veya cihazla ilişkilendirilmez.',
+  ctaBack: '{name} için bir tane sakla',
+  backText: 'Sıra sende. Kendi fotoğraflarından birine bir yaratık sakla ve geri gönder.',
+  rank: 'Şimdilik {total} kişi arasında {rank}. sıra.',
 };
 
 T.ru = {
@@ -445,6 +481,10 @@ T.ru = {
   priv4: 'Друг, который играет, может ввести имя. Оно отправляется отправителю вместе с результатом. Нет ни аккаунтов, ни рекламы, ни слежки. Чтобы ограничить злоупотребления, мы ненадолго храним счётчик для IP-адреса; он удаляется через два дня.',
   priv5: 'Любой может пожаловаться на вызов на его странице. Вызов, на который пожаловались, сразу скрывается, а жалоба сохраняется для проверки.',
   priv6: 'Анонимная заметка с отзывом в приложении отправляет только написанный тобой текст. Чтобы связаться с нами, используй заметку с отзывом в приложении.',
+  priv7: 'Мы считаем, сколько раз страницу вызова открыли и сыграли. Это просто суммы, не связанные ни с человеком, ни с устройством.',
+  ctaBack: '{name} ждёт ответа: спрячь одно',
+  backText: 'Твой ход. Спрячь существо на одном из своих фото и отправь в ответ.',
+  rank: 'Пока место {rank} из {total}.',
 };
 
 T.ja = {
@@ -484,6 +524,10 @@ T.ja = {
   priv4: '遊んだ友だちは名前を入力でき、記録とともに送り主へ届きます。アカウントも広告もトラッキングもありません。不正利用を防ぐため、IPアドレスごとの回数を短期間だけ保持し、2日後に消えます。',
   priv5: '誰でもチャレンジのページから報告できます。報告されたチャレンジはすぐに非表示になり、確認のため報告が保管されます。',
   priv6: 'アプリ内の匿名フィードバックメモは、あなたが書いたテキストだけを送信します。お問い合わせはアプリ内のフィードバックメモをご利用ください。',
+  priv7: 'チャレンジページが開かれた回数と遊ばれた回数を数えています。これは単なる合計で、個人や端末とは結び付きません。',
+  ctaBack: '{name}さんにも隠して送ろう',
+  backText: '次はあなたの番。自分の写真にいきものを隠して送り返そう。',
+  rank: '今のところ{total}人中{rank}位。',
 };
 
 T.ko = {
@@ -523,6 +567,10 @@ T.ko = {
   priv4: '플레이한 친구는 이름을 입력할 수 있고, 기록과 함께 보낸 사람에게 전달돼요. 계정, 광고, 추적은 없어요. 악용을 막기 위해 IP 주소별 횟수를 잠시만 보관하며 이틀 뒤 사라져요.',
   priv5: '누구나 도전 페이지에서 신고할 수 있어요. 신고된 도전은 즉시 숨겨지고 신고 내용은 검토를 위해 보관돼요.',
   priv6: '앱의 익명 피드백 메모는 직접 쓴 글만 보내요. 문의는 앱의 피드백 메모를 이용해 주세요.',
+  priv7: '도전 페이지가 열리고 플레이된 횟수를 셉니다. 단순한 합계일 뿐, 어떤 사람이나 기기와도 연결되지 않아요.',
+  ctaBack: '{name}님에게도 하나 숨겨 보내기',
+  backText: '이제 내 차례. 내 사진에 생물을 숨겨서 다시 보내 보세요.',
+  rank: '지금까지 {total}명 중 {rank}위.',
 };
 
 T['zh-Hans'] = {
@@ -562,6 +610,10 @@ T['zh-Hans'] = {
   priv4: '参与挑战的朋友可以输入名字,它会连同成绩一起发送给发送者。没有账号,没有广告,也没有跟踪。为防止滥用,我们会短暂保存每个 IP 地址的计数,两天后失效。',
   priv5: '任何人都可以在挑战页面上举报。被举报的挑战会立即隐藏,举报内容会保留以供审核。',
   priv6: '应用中的匿名反馈便条只会发送你写下的文字。如需联系我们,请使用应用中的反馈便条。',
+  priv7: '我们会统计挑战页面被打开和游玩的次数。这只是总数,不与任何人或设备关联。',
+  ctaBack: '也给{name}藏一只',
+  backText: '轮到你了。在你自己的照片里藏一只小生物,再发回去。',
+  rank: '目前在 {total} 人中排第 {rank}。',
 };
 
 T['zh-Hant'] = {
@@ -601,6 +653,10 @@ T['zh-Hant'] = {
   priv4: '參與挑戰的朋友可以輸入名字,它會連同成績一起傳給傳送者。沒有帳號,沒有廣告,也沒有追蹤。為防止濫用,我們會短暫保存每個 IP 位址的計數,兩天後失效。',
   priv5: '任何人都可以在挑戰頁面上檢舉。被檢舉的挑戰會立即隱藏,檢舉內容會保留以供審查。',
   priv6: 'App 中的匿名意見回饋便條只會傳送你寫下的文字。如需聯絡我們,請使用 App 中的意見回饋便條。',
+  priv7: '我們會統計挑戰頁面被開啟和遊玩的次數。這只是總數,不與任何人或裝置關聯。',
+  ctaBack: '也給{name}藏一隻',
+  backText: '換你了。在你自己的照片裡藏一隻小生物,再傳回去。',
+  rank: '目前在 {total} 人中排第 {rank}。',
 };
 
 export function strings(lang) {

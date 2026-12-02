@@ -9,6 +9,7 @@ export const MAX_TEASER = 600 * 1024;
 export const MAX_META = 2048;
 export const MAX_JSON_BODY = 2048;
 export const MAX_RESULTS = 100;
+export const EVENT_TYPES = ['open', 'start', 'found', 'timeout', 'store'];
 export const CREATES_PER_DAY = 30;
 export const EXPIRY_DAYS = 30;
 export const MAX_DIM = 4096;

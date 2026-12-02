@@ -4,17 +4,23 @@ import worker from '../src/index.js';
 
 function fakeR2() {
   const m = new Map();
-  const wrap = (v) => ({
+  let n = 0;
+  const tags = new Map();
+  const wrap = (v, k) => ({
     body: v,
+    etag: tags.get(k),
     async arrayBuffer() { return v.slice().buffer; },
     async text() { return new TextDecoder().decode(v); },
     async json() { return JSON.parse(new TextDecoder().decode(v)); },
   });
   return {
     m,
-    async get(k) { return m.has(k) ? wrap(m.get(k)) : null; },
-    async put(k, v) {
+    async get(k) { return m.has(k) ? wrap(m.get(k), k) : null; },
+    async put(k, v, o) {
+      if (o && o.onlyIf && o.onlyIf.etagMatches !== tags.get(k)) return null;
+      tags.set(k, 'e' + ++n);
       m.set(k, typeof v === 'string' ? new TextEncoder().encode(v) : new Uint8Array(v));
+      return { key: k };
     },
     async delete(k) { for (const x of [].concat(k)) m.delete(x); },
     async list({ prefix = '' } = {}) { return { objects: [...m.keys()].filter((x) => x.startsWith(prefix)).map((key) => ({ key })) }; },
@@ -208,4 +214,48 @@ test('result and report bodies: size and json errors', async () => {
   const big = await call(env, `/api/challenges/${c.id}/report`, { method: 'POST', body: JSON.stringify({ reason: 'other', note: 'x'.repeat(3000) }) });
   assert.equal(big.status, 413);
   assert.equal((await jsonPost(env, `/api/challenges/${c.id}/report`, { reason: 'other', note: 'y'.repeat(301) })).status, 400);
+});
+
+test('events: counted per challenge and per day, shown to the owner, removed on delete', async () => {
+  const env = newEnv();
+  const c = await (await create(env, form())).json();
+  for (const type of ['open', 'open', 'start', 'found', 'store']) {
+    assert.equal((await jsonPost(env, `/api/challenges/${c.id}/event`, { type })).status, 204);
+  }
+  assert.equal((await jsonPost(env, `/api/challenges/${c.id}/event`, { type: 'nope' })).status, 400);
+  assert.equal((await jsonPost(env, '/api/challenges/AAAAAAAA/event', { type: 'open' })).status, 404);
+  assert.equal((await call(env, `/api/challenges/${c.id}/event`)).status, 405);
+
+  const own = await (await call(env, `/api/challenges/${c.id}/results`, { headers: auth(c.ownerToken) })).json();
+  assert.deepEqual(own.stats, { open: 2, start: 1, found: 1, timeout: 0, store: 1 });
+
+  const dayKey = [...env.SHARES.m.keys()].find((k) => k.startsWith('stats/'));
+  const day = JSON.parse(new TextDecoder().decode(env.SHARES.m.get(dayKey)));
+  assert.deepEqual(day, { created: 1, open: 2, start: 1, found: 1, store: 1 });
+
+  assert.equal((await call(env, `/api/challenges/${c.id}`, { method: 'DELETE', headers: auth(c.ownerToken) })).status, 204);
+  assert.ok(!env.SHARES.m.has(`c/${c.id}/stats.json`));
+});
+
+test('bump: retries when another write lands first', async () => {
+  const { bump } = await import('../src/index.js');
+  const env = newEnv();
+  await bump(env, 'stats/x.json', 'open');
+  let n = 0;
+  const realPut = env.SHARES.put.bind(env.SHARES);
+  env.SHARES.put = async (k, v, o) => (o && o.onlyIf && n++ === 0 ? null : realPut(k, v, o));
+  assert.equal(await bump(env, 'stats/x.json', 'open'), true);
+  assert.equal(n, 2);
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(env.SHARES.m.get('stats/x.json'))), { open: 2 });
+});
+
+test('page: hide-one-back button, place data without names', async () => {
+  const env = newEnv();
+  const c = await (await create(env, form())).json();
+  await jsonPost(env, `/api/challenges/${c.id}/results`, { name: 'Emma', found: true, seconds: 4.8, source: 'web' });
+  await jsonPost(env, `/api/challenges/${c.id}/results`, { found: false, seconds: 30, source: 'web' });
+  const html = await (await call(env, `/c/${c.id}`, { headers: { 'Accept-Language': 'en' } })).text();
+  assert.match(html, /id="storeBtn"[^>]*>Hide one for Freddie</);
+  assert.match(html, /"times":\[4\.8,6\.2\],"played":3/);
+  assert.ok(!html.includes('Emma'));
 });

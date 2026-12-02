@@ -75,6 +75,7 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--panel);borde
 .thumb{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#0c0d10}
 .thumb img{display:block;width:100%;height:auto}
 #thumbRing{border-width:3px}
+.rank{color:var(--acc);font-weight:700}
 #reportBox{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
 `;
 
@@ -131,7 +132,7 @@ export const expiredPage = (lang, nonce) => messagePage(lang, nonce, 'expiredTit
 export const notFoundPage = (lang, nonce) => messagePage(lang, nonce, 'notFoundTitle', 'notFoundText');
 
 export function privacyPage(lang, nonce) {
-  const paras = [1, 2, 3, 4, 5, 6].map((i) => `<p>${esc(t(lang, 'priv' + i))}</p>`).join('\n');
+  const paras = [1, 2, 3, 4, 7, 5, 6].map((i) => `<p>${esc(t(lang, 'priv' + i))}</p>`).join('\n');
   const body = `<main class="doc">
 <div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(t(lang, 'privTitle'))}</h1>
@@ -163,15 +164,21 @@ export function challengePage(lang, meta, id, nonce) {
 <meta name="twitter:description" content="${esc(intro)}">
 <meta name="twitter:image" content="${esc(teaser)}">`;
   const imgUrl = `/c/${id}/image.jpg`;
+  // Found times so far (no names), for the "place 2 of 5" line.
+  const times = (meta.results || []).filter((r) => r && r.found && Number.isFinite(r.seconds)).map((r) => r.seconds);
+  if (Number.isFinite(meta.senderSeconds)) times.push(meta.senderSeconds);
+  const played = (meta.results || []).length + (Number.isFinite(meta.senderSeconds) ? 1 : 0);
+  const back = meta.senderName ? t(lang, 'ctaBack', { name: meta.senderName }) : t(lang, 'cta');
   const S = strings(lang);
   const data = {
     c: {
       id, x: meta.x, y: meta.y, radius: meta.radius, width: meta.width, height: meta.height,
       senderName: meta.senderName || '', senderSeconds: meta.senderSeconds ?? null,
+      times, played,
     },
     s: {
       start: S.start, errorMsg: S.errorMsg, foundIn: S.foundIn, timeUp: S.timeUp, senderTime: S.senderTime,
-      friend: S.friend, sent: S.sent, reportDone: S.reportDone,
+      friend: S.friend, sent: S.sent, reportDone: S.reportDone, rank: S.rank,
     },
   };
   const body = `
@@ -191,10 +198,12 @@ ${footer(lang)}
 <div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1 id="endTitle"></h1>
 <p id="cmp"></p>
+<p id="rank" class="rank" hidden></p>
+<p>${esc(t(lang, 'backText'))}</p>
+<a class="btn primary big" id="storeBtn" href="${esc(APP_STORE_URL)}">${esc(back)}</a>
 <div class="thumb"><img src="${esc(imgUrl)}" alt=""><div id="thumbRing"></div></div>
-<div class="row"><input id="nameIn" maxlength="24" autocomplete="given-name" placeholder="${esc(t(lang, 'nameLabel'))}" aria-label="${esc(t(lang, 'nameLabel'))}"><button class="primary" id="sendBtn">${esc(t(lang, 'send'))}</button></div>
+<div class="row"><input id="nameIn" maxlength="24" autocomplete="given-name" placeholder="${esc(t(lang, 'nameLabel'))}" aria-label="${esc(t(lang, 'nameLabel'))}"><button id="sendBtn">${esc(t(lang, 'send'))}</button></div>
 <div class="note" id="sendNote"></div>
-${storeBtn(lang)}
 <div class="foot"><a href="#" id="reportLink">${esc(t(lang, 'report'))}</a><a href="/privacy">${esc(t(lang, 'privacy'))}</a></div>
 <div id="reportBox" hidden>
 <select id="reason" aria-label="${esc(t(lang, 'report'))}"><option value="inappropriate">${esc(t(lang, 'reasonInappropriate'))}</option><option value="not_mine">${esc(t(lang, 'reasonNotMine'))}</option><option value="other">${esc(t(lang, 'reasonOther'))}</option></select>
