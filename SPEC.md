@@ -100,6 +100,38 @@ phone; nothing new is uploaded.
 - DEBUG launch arguments: `-themeDebug` (prints identifiers kept/dropped, index
   progress, counts), `-demoThemes themes|home` (staged screens).
 
+## Rediscover (built)
+
+A gallery of the player's own photos, reached from a Rediscover button on Home.
+Browsing is never paywalled; only the hunt button goes through `ThemeAccess`.
+Built after the Android version (`C:\devel\code\stowaway-android`, CONTRACT.md
+"Addendum: Rediscover"), where it is the core-purpose case for Google Play's
+photo-permission declaration; same behaviour here.
+
+- `ios/App/Rediscover/RediscoverModel.swift`: `RediscoverSection` (On this day,
+  Favourites, Portraits, one per label theme, Recent), `RediscoverPhotos` (lazy,
+  PHFetchResult-backed; views never touch PHAsset), `RediscoverModel` (sections
+  with at least one photo, in that order, label themes by count) and
+  `RediscoverThumbs` (one `PHCachingImageManager` for grid thumbnails and large
+  viewer images; the first 60 thumbnails of a section are pre-cached).
+- Sections: On this day (earlier years, within 3 days of today, newest year
+  first), Favourites, Portraits, label themes from `PhotoIndex` (so they fill up
+  while it scans; the list refreshes as the scan advances), Recent (newest first,
+  screenshots excluded). Works with limited access: PhotoKit only returns what
+  the player allowed. Nothing is fetched before access is granted (a fetch would
+  raise the system prompt); without access the screen offers "Allow photo
+  access", or Open Settings when it was denied.
+- `RediscoverView` lists the sections (cover, name, count). The count uses String
+  Catalog plural variations (`rediscover.count`). `RediscoverSectionView` is a lazy
+  grid (On this day under year headers) with "Hunt in these photos":
+  `Store.play(theme)` through the `ThemeAccess` gate, Recent starts the normal
+  mixed game; themed hunts need at least 3 photos.
+- `RediscoverViewer`: full screen, swipe between photos (lazy paging scroll view),
+  pinch and double-tap zoom, the date as the only caption, close button.
+- DEBUG launch argument `-demoRediscover list|section|viewer -demoPhotos a.jpg,...`
+  stages the screens from image files (no photo access needed); `-demoThemes`
+  no longer lets `refreshMetadataCounts` overwrite its staged counts.
+
 ## Evidence of demand
 
 - Hidden-object is a top-grossing casual genre (June's Journey and others).

@@ -44,6 +44,14 @@ struct HomeView: View {
                         StatTileView(value: store.gamesPlayed, labelKey: "home.games")
                     }
 
+                    NavigationLink {
+                        RediscoverView()
+                    } label: {
+                        Label("rediscover.title", systemImage: "photo.stack")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(Theme.SecondaryButtonStyle())
+
                     if themes.accessOK {
                         NavigationLink {
                             ThemesView()

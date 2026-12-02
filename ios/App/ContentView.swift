@@ -20,6 +20,8 @@ struct ContentView: View {
                 DebugHidingView(paths: paths.split(separator: ",").map(String.init))
             } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-scorePhotos"), at + 1 < ProcessInfo.processInfo.arguments.count, case let paths = ProcessInfo.processInfo.arguments[at + 1] {
                 DebugScoreView(paths: paths.split(separator: ",").map(String.init))
+            } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-demoRediscover"), at + 1 < ProcessInfo.processInfo.arguments.count {
+                DebugRediscoverView(mode: ProcessInfo.processInfo.arguments[at + 1])
             } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-demoThemes"), at + 1 < ProcessInfo.processInfo.arguments.count {
                 if ProcessInfo.processInfo.arguments[at + 1] == "home" {
                     HomeView()
@@ -151,6 +153,36 @@ struct ContentView: View {
 }
 
 #if DEBUG
+/// `-demoRediscover list|section|viewer -demoPhotos a.jpg,b.jpg,...`: Rediscover
+/// with staged sections built from image files (the simulator has no photo access).
+private struct DebugRediscoverView: View {
+    let mode: String
+    @StateObject private var model = RediscoverModel()
+    @State private var ready = false
+
+    var body: some View {
+        ZStack {
+            if ready {
+                switch mode {
+                case "section":
+                    NavigationStack { RediscoverSectionView(info: model.sections[0]) }
+                case "viewer":
+                    RediscoverViewer(photos: model.sections[0].photos, start: 1)
+                default:
+                    NavigationStack { RediscoverView(model: model) }
+                }
+            }
+        }
+        .task {
+            let args = ProcessInfo.processInfo.arguments
+            guard let p = args.firstIndex(of: "-demoPhotos"), p + 1 < args.count else { return }
+            let images = args[p + 1].split(separator: ",").compactMap { UIImage(contentsOfFile: String($0)) }
+            model.debugStage(images: images)
+            ready = !model.sections.isEmpty
+        }
+    }
+}
+
 /// `-scorePhotos a.jpg,b.jpg`: lists each file with its smart-pick score.
 private struct DebugScoreView: View {
     let paths: [String]

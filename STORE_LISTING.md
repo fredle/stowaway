@@ -47,6 +47,12 @@ into themes on your iPhone, in the background, and nothing is uploaded. A new fe
 hunt appears every day. Themes are unlocked with a one-time in-app purchase; try three themed
 games and one Today's hunt a day first. The normal game and friend challenges need no purchase.
 
+REDISCOVER YOUR PHOTOS
+Open Rediscover to browse your own photos by day, favourites, portraits and theme. See what
+you took on this day in earlier years, flick through a full-screen gallery, then tap "Hunt in
+these photos" to start a game from just that set. Your photos stay on your iPhone; nothing is
+uploaded.
+
 COLLECT THEM ALL
 Five species live in your photos: Moss, Ember, Plum, Dusk and Biscuit. The
 collection page shows how many of each you have found; the ones you have not met
@@ -133,6 +139,10 @@ hidden object,find it,seek,camera roll,photo game,spot,puzzle,casual,creature,zo
    Caption: "See where they were hiding."
 5. Collection: five species, three found, two as silhouettes.
    Caption: "Collect all five."
+6. Themes: the theme cards with photo counts (`store/ios/06-themes.png`).
+   Caption: "Hunt by theme: pets, beaches, food and more."
+7. Rediscover: the sections with cover photos and counts (`store/ios/07-rediscover.png`).
+   Caption: "Rediscover photos you forgot you took."
 
 Use photos that are safe to publish (landscapes, pets, objects) in screenshots,
 never someone's private pictures.

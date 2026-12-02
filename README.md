@@ -30,6 +30,12 @@ the scenes: endless and personal.
   Paywall, Restore purchases, `ios/StowawayStoreKit.storekit` for local tests
   (wired into the run scheme). DEBUG launch argument `-resetThemeTrial`.
 - On this day shows the year each photo was taken (in-game bar and summary).
+- Rediscover (button on Home): browse your own photos by On this day (grouped
+  by year), Favourites, Portraits, each theme and Recent, with a grid, a
+  full-screen viewer (swipe, pinch to zoom, date caption) and a "Hunt in these
+  photos" button per section that starts the matching hunt (themed hunts follow
+  the same unlock rules as the Themes screen; browsing never needs a purchase).
+  Works with limited photo access. Code in `ios/App/Rediscover/`.
 - Haptics on find, miss and time-out. Dark theme, Dynamic Type supported.
 - 14 languages: English, German, French, Spanish, Italian, Portuguese, Dutch,
   Polish, Turkish, Russian, Japanese, Korean, Simplified and Traditional Chinese.

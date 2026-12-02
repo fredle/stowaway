@@ -227,7 +227,7 @@ private final class PhotoLoadGate: @unchecked Sendable {
         return PHAsset.fetchAssets(with: .image, options: metadataOptions(theme)).count
     }
 
-    nonisolated private static func metadataOptions(_ theme: PhotoTheme) -> PHFetchOptions {
+    nonisolated static func metadataOptions(_ theme: PhotoTheme) -> PHFetchOptions {
         var predicates = [NSPredicate(
             format: "(mediaSubtypes & %d) == 0",
             PHAssetMediaSubtype.photoScreenshot.rawValue

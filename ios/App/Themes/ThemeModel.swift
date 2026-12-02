@@ -62,6 +62,7 @@ import SwiftUI
     }
 
     func refreshMetadataCounts() async {
+        guard !staged else { return }
         var updated = counts
         for theme in PhotoTheme.metadataThemes {
             updated[theme] = await Task.detached(priority: .utility) { PhotoLibrary.metadataCount(theme) }.value
@@ -96,7 +97,8 @@ import SwiftUI
         scanned = 620
         total = 2400
         scanning = true
-        counts = [.pets: 41, .beach: 12, .food: 3, .nature: 27, .favourites: 18, .onThisDay: 5, .portraits: 9]
+        counts = [.pets: 41, .beach: 12, .food: 14, .nature: 27, .snow: 9, .city: 22, .sunsets: 15,
+                  .favourites: 18, .onThisDay: 5, .portraits: 9, .lastYear: 16]
         refreshDaily()
     }
 
