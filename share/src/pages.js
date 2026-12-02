@@ -47,7 +47,10 @@ main.doc{text-align:left;align-items:stretch}
 h1{margin:0;font-size:1.9rem;line-height:1.2}
 p{margin:0;color:var(--mut)}
 a{color:var(--acc)}
-.brand{color:var(--acc);font-weight:700;letter-spacing:.04em;font-size:.95rem}
+.brand{color:var(--acc);font-weight:700;letter-spacing:.04em;font-size:.95rem;display:flex;flex-direction:column;align-items:center;gap:10px}
+.logo{width:72px;height:72px;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+main.doc .brand{flex-direction:row;gap:12px}
+main.doc .logo{width:44px;height:44px;border-radius:10px}
 button,.btn{font:inherit;color:var(--fg);background:#2a2f38;border:1px solid var(--line);border-radius:12px;padding:12px 18px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 button.primary,.btn.primary{background:var(--acc);border-color:var(--acc);color:#1b1608;font-weight:700}
 .btn.big{font-size:1.1rem;padding:16px 22px;width:100%}
@@ -84,6 +87,8 @@ function layout({ lang, title, head = '', body, nonce, script = '' }) {
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#14161a">
 <title>${esc(title)}</title>
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${head}
 <style nonce="${esc(nonce)}">${CSS}</style>
 </head>
@@ -103,7 +108,7 @@ function footer(lang) {
 
 export function landingPage(lang, nonce) {
   const body = `<main>
-<div class="brand">${esc(t(lang, 'appName'))}</div>
+<div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(t(lang, 'landingTagline'))}</h1>
 <p>${esc(t(lang, 'landingText'))}</p>
 ${storeBtn(lang)}
@@ -114,7 +119,7 @@ ${footer(lang)}
 
 export function messagePage(lang, nonce, titleKey, textKey) {
   const body = `<main>
-<div class="brand">${esc(t(lang, 'appName'))}</div>
+<div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(t(lang, titleKey))}</h1>
 <p>${esc(t(lang, textKey))}</p>
 ${storeBtn(lang)}
@@ -128,7 +133,7 @@ export const notFoundPage = (lang, nonce) => messagePage(lang, nonce, 'notFoundT
 export function privacyPage(lang, nonce) {
   const paras = [1, 2, 3, 4, 5, 6].map((i) => `<p>${esc(t(lang, 'priv' + i))}</p>`).join('\n');
   const body = `<main class="doc">
-<div class="brand">${esc(t(lang, 'appName'))}</div>
+<div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(t(lang, 'privTitle'))}</h1>
 ${paras}
 ${storeBtn(lang, false)}
@@ -171,7 +176,7 @@ export function challengePage(lang, meta, id, nonce) {
   };
   const body = `
 <section id="intro"><main>
-<div class="brand">${esc(t(lang, 'appName'))}</div>
+<div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(title)}</h1>
 <p>${esc(intro)}</p>
 <p>${esc(t(lang, 'rules'))}</p>
@@ -183,7 +188,7 @@ ${footer(lang)}
 <div id="stage"><div id="view"><img id="img" src="${esc(imgUrl)}" width="${meta.width}" height="${meta.height}" alt="" draggable="false"><div id="ring"></div></div></div>
 </section>
 <section id="end" hidden><main>
-<div class="brand">${esc(t(lang, 'appName'))}</div>
+<div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1 id="endTitle"></h1>
 <p id="cmp"></p>
 <div class="thumb"><img src="${esc(imgUrl)}" alt=""><div id="thumbRing"></div></div>

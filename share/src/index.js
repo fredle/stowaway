@@ -5,12 +5,19 @@ import {
   validateMeta, validateResult, validateReport, json, err,
 } from './util.js';
 import { pickLang } from './i18n.js';
+import { LOGO_144, LOGO_180, LOGO_48 } from './logo.js';
 import {
   makeNonce, htmlResponse, landingPage, privacyPage, challengePage, expiredPage, notFoundPage,
 } from './pages.js';
 
 const AASA = { applinks: { details: [{ appIDs: ['R53MF3F498.org.highbough.stowaway'], components: [{ '/': '/c/*' }] }] } };
 const MAX_CREATE_BODY = MAX_IMAGE + MAX_TEASER + MAX_META + 16 * 1024;
+
+const LOGOS = { '/logo.png': LOGO_144, '/apple-touch-icon.png': LOGO_180, '/favicon.png': LOGO_48, '/favicon.ico': LOGO_48 };
+function servePng(b64) {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  return new Response(bytes, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
+}
 
 const key = (id, name) => `c/${id}/${name}`;
 
@@ -234,6 +241,7 @@ export async function handle(request, env) {
   if ((m = /^\/api\/challenges\/([^/]+)\/report$/.exec(path))) {
     return method === 'POST' ? reportChallenge(request, env, m[1]) : methodNotAllowed('POST');
   }
+  if (LOGOS[path]) return method === 'GET' ? servePng(LOGOS[path]) : methodNotAllowed('GET');
   if (path === '/.well-known/apple-app-site-association') {
     if (method !== 'GET') return methodNotAllowed('GET');
     return new Response(JSON.stringify(AASA), {
