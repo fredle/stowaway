@@ -5,6 +5,7 @@ struct HomeView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var store: GameStore
     @EnvironmentObject private var book: ShareBook
+    @EnvironmentObject private var themes: ThemeModel
     @AppStorage(ShareClient.seenChallengeKey) private var seenChallenge = false
 
     var body: some View {
@@ -33,10 +34,24 @@ struct HomeView: View {
                     }
                     .buttonStyle(Theme.PrimaryButtonStyle(large: true))
 
+                    if themes.accessOK, let daily = themes.playableDailyTheme {
+                        TodayHuntCard(theme: daily)
+                    }
+
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
                         StatTileView(value: store.bestScore, labelKey: "home.best")
                         StatTileView(value: store.streakDays, labelKey: "home.streak")
                         StatTileView(value: store.gamesPlayed, labelKey: "home.games")
+                    }
+
+                    if themes.accessOK {
+                        NavigationLink {
+                            ThemesView()
+                        } label: {
+                            Label("home.themes", systemImage: "sparkle.magnifyingglass")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(Theme.SecondaryButtonStyle())
                     }
 
                     NavigationLink {

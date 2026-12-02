@@ -5,6 +5,8 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var coordinator: ShareCoordinator
+    @EnvironmentObject private var library: PhotoLibrary
+    @EnvironmentObject private var themes: ThemeModel
     #if DEBUG
     @EnvironmentObject private var store: GameStore
     #endif
@@ -17,6 +19,12 @@ struct ContentView: View {
                 DebugHidingView(paths: paths.split(separator: ",").map(String.init))
             } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-scorePhotos"), at + 1 < ProcessInfo.processInfo.arguments.count, case let paths = ProcessInfo.processInfo.arguments[at + 1] {
                 DebugScoreView(paths: paths.split(separator: ",").map(String.init))
+            } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-demoThemes"), at + 1 < ProcessInfo.processInfo.arguments.count {
+                if ProcessInfo.processInfo.arguments[at + 1] == "home" {
+                    HomeView()
+                } else {
+                    NavigationStack { ThemesView() }
+                }
             } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-demo"), at + 1 < ProcessInfo.processInfo.arguments.count, ProcessInfo.processInfo.arguments[at + 1] == "collection" {
                 NavigationStack { CollectionGridView() }
             } else {
@@ -27,6 +35,10 @@ struct ContentView: View {
             #endif
         }
         .animation(.easeInOut(duration: 0.2), value: session.phase)
+        // The photo index scans only with photo access and while no game is on screen.
+        .task { syncThemes() }
+        .onChange(of: session.phase) { _, _ in syncThemes() }
+        .onChange(of: library.access) { _, _ in syncThemes() }
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
         .overlay {
@@ -71,6 +83,9 @@ struct ContentView: View {
         .task {
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-autoplay") { await session.start() }
+            if args.contains("-demoThemes") { themes.debugStage() }
+            // `-themeDebug`: prints theme label identifiers (kept/dropped), index progress and counts.
+            if args.contains("-themeDebug") { await themes.debugDump() }
             // Store screenshots: `-demo hunt|hint|found|summary|collection -demoPhotos a.jpg,b.jpg,...`
             if let at = args.firstIndex(of: "-demo"), at + 1 < args.count {
                 let screen = args[at + 1]
@@ -98,6 +113,10 @@ struct ContentView: View {
             }
         }
         #endif
+    }
+
+    private func syncThemes() {
+        themes.update(access: library.access, gameActive: session.phase != .idle)
     }
 
     @ViewBuilder

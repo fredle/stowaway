@@ -12,6 +12,12 @@ struct GameView: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar
+            if let theme = session.theme {
+                Label(theme.localizedName, systemImage: theme.symbol)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.secondary)
+                    .padding(.bottom, 6)
+            }
             timerBar
             photoArea
         }

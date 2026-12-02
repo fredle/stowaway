@@ -62,7 +62,8 @@ separate one-round path that does not count towards best score or streak.
 ## Privacy
 
 - Your photos stay on your phone unless you choose to share one. Hiding the
-  creature runs entirely on-device.
+  creature runs entirely on-device. Themed hunts sort your photos into themes
+  on the phone too; the list of which photos match which theme never leaves it.
 - No accounts, no ads, no analytics, no tracking.
 - Network calls: the optional "What would make this better?" note (the text
   you type and the app version, anonymously, to Highbough's feedback server),

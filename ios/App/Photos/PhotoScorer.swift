@@ -71,6 +71,22 @@ enum PhotoScorer {
         return d
     }
 
+    /// Vision's classification labels for one image (used by the theme index).
+    static func classify(_ cg: CGImage) -> [VNClassificationObservation] {
+        let request = VNClassifyImageRequest()
+        #if targetEnvironment(simulator)
+        request.usesCPUOnly = true
+        #endif
+        do {
+            try VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
+        } catch {
+            #if DEBUG
+            print("THEME classify error: \(error)")
+            #endif
+        }
+        return request.results ?? []
+    }
+
     // MARK: - Analysis
 
     private static func metadataReject(_ meta: PhotoMeta) -> String? {
@@ -211,12 +227,12 @@ enum PhotoScorer {
     }
 
     /// Small thumbnail, local data only (iCloud-only photos give nil).
-    private static func thumbnail(_ id: String) async -> UIImage? {
+    static func thumbnail(_ id: String, side: CGFloat = thumbSide) async -> UIImage? {
         let fetched = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil)
         guard let asset = fetched.firstObject else { return nil }
         let w = CGFloat(asset.pixelWidth), h = CGFloat(asset.pixelHeight)
         guard w > 0, h > 0 else { return nil }
-        let s = min(1, thumbSide / max(w, h))
+        let s = min(1, side / max(w, h))
         let target = CGSize(width: max(1, (w * s).rounded()), height: max(1, (h * s).rounded()))
         let options = PHImageRequestOptions()
         options.isNetworkAccessAllowed = false

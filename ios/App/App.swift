@@ -6,6 +6,7 @@ struct StowawayApp: App {
     @StateObject private var library: PhotoLibrary
     @StateObject private var store: GameStore
     @StateObject private var session: GameSession
+    @StateObject private var themes: ThemeModel
     @StateObject private var book: ShareBook
     @StateObject private var coordinator: ShareCoordinator
 
@@ -16,6 +17,7 @@ struct StowawayApp: App {
         _library = StateObject(wrappedValue: library)
         _store = StateObject(wrappedValue: store)
         _session = StateObject(wrappedValue: session)
+        _themes = StateObject(wrappedValue: ThemeModel())
         _book = StateObject(wrappedValue: ShareBook())
         _coordinator = StateObject(wrappedValue: ShareCoordinator(session: session))
     }
@@ -26,6 +28,7 @@ struct StowawayApp: App {
                 .environmentObject(library)
                 .environmentObject(store)
                 .environmentObject(session)
+                .environmentObject(themes)
                 .environmentObject(book)
                 .environmentObject(coordinator)
                 .onOpenURL { url in

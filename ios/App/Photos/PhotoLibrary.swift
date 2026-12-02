@@ -81,14 +81,22 @@ private final class PhotoLoadGate: @unchecked Sendable {
     /// device and returns the best `count` (a little random among close scores,
     /// near-duplicates skipped). Falls back to rejected, then plain random
     /// photos, so it never returns fewer than `pickRandom` would.
-    func pickSmart(count: Int) async -> [PhotoRef] {
+    ///
+    /// With a `theme`, the pool is that theme's photos only (nil = the whole
+    /// library, exactly as before); it may then return fewer than `count`.
+    func pickSmart(count: Int, theme: PhotoTheme? = nil) async -> [PhotoRef] {
         guard count > 0 else { return [] }
-        let options = PHFetchOptions()
-        options.predicate = NSPredicate(
-            format: "(mediaSubtypes & %d) == 0",
-            PHAssetMediaSubtype.photoScreenshot.rawValue
-        )
-        let result = PHAsset.fetchAssets(with: .image, options: options)
+        let result: PHFetchResult<PHAsset>
+        if let theme {
+            result = await themePool(theme)
+        } else {
+            let options = PHFetchOptions()
+            options.predicate = NSPredicate(
+                format: "(mediaSubtypes & %d) == 0",
+                PHAssetMediaSubtype.photoScreenshot.rawValue
+            )
+            result = PHAsset.fetchAssets(with: .image, options: options)
+        }
         let total = result.count
         guard total > 0 else { return [] }
 
@@ -175,6 +183,80 @@ private final class PhotoLoadGate: @unchecked Sendable {
             }
         }
         return refs
+    }
+
+    // MARK: - Themes
+
+    /// The assets of a theme: from the index for label themes, from a PhotoKit
+    /// predicate for metadata themes. Screenshots are always excluded.
+    private func themePool(_ theme: PhotoTheme) async -> PHFetchResult<PHAsset> {
+        switch theme.kind {
+        case .metadata:
+            return PHAsset.fetchAssets(with: .image, options: PhotoLibrary.metadataOptions(theme))
+        case .label:
+            let ids = await PhotoIndex.shared.identifiers(for: theme)
+            guard !ids.isEmpty else {
+                return PHAsset.fetchAssets(withLocalIdentifiers: [], options: nil)
+            }
+            let result = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+            if result.count < ids.count {
+                var present = Set<String>()
+                result.enumerateObjects { asset, _, _ in present.insert(asset.localIdentifier) }
+                await PhotoIndex.shared.forget(ids.filter { !present.contains($0) })
+            }
+            return result
+        }
+    }
+
+    /// Number of photos a metadata theme has. Cheap (counts a lazy fetch); call off the main thread.
+    nonisolated static func metadataCount(_ theme: PhotoTheme) -> Int {
+        guard theme.kind == .metadata else { return 0 }
+        return PHAsset.fetchAssets(with: .image, options: metadataOptions(theme)).count
+    }
+
+    nonisolated private static func metadataOptions(_ theme: PhotoTheme) -> PHFetchOptions {
+        var predicates = [NSPredicate(
+            format: "(mediaSubtypes & %d) == 0",
+            PHAssetMediaSubtype.photoScreenshot.rawValue
+        )]
+        let calendar = Calendar.current
+        let now = Date()
+        switch theme {
+        case .favourites:
+            predicates.append(NSPredicate(format: "favorite == YES"))
+        case .portraits:
+            predicates.append(NSPredicate(
+                format: "(mediaSubtypes & %d) != 0",
+                PHAssetMediaSubtype.photoDepthEffect.rawValue
+            ))
+        case .onThisDay:
+            // Within 3 days of today's date in each of the last 40 years.
+            var ranges: [NSPredicate] = []
+            let today = calendar.startOfDay(for: now)
+            for yearsAgo in 1...40 {
+                guard let day = calendar.date(byAdding: .year, value: -yearsAgo, to: today),
+                      let from = calendar.date(byAdding: .day, value: -3, to: day),
+                      let to = calendar.date(byAdding: .day, value: 4, to: day) else { continue }
+                ranges.append(NSPredicate(format: "creationDate >= %@ AND creationDate < %@", from as NSDate, to as NSDate))
+            }
+            predicates.append(NSCompoundPredicate(orPredicateWithSubpredicates: ranges))
+        case .lastYear:
+            // The same calendar month, one year back.
+            if let lastYear = calendar.date(byAdding: .year, value: -1, to: now),
+               let month = calendar.dateInterval(of: .month, for: lastYear) {
+                predicates.append(NSPredicate(
+                    format: "creationDate >= %@ AND creationDate < %@",
+                    month.start as NSDate, month.end as NSDate
+                ))
+            } else {
+                predicates.append(NSPredicate(value: false))
+            }
+        case .pets, .beach, .food, .nature, .snow, .city, .sunsets:
+            predicates.append(NSPredicate(value: false))
+        }
+        let options = PHFetchOptions()
+        options.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
+        return options
     }
 
     /// Longest side about GameRules.maxSide; iCloud download allowed. nil on failure.

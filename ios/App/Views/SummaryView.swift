@@ -38,6 +38,12 @@ struct SummaryView: View {
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Theme.secondary)
 
+                if let theme = session.theme {
+                    Label(theme.localizedName, systemImage: theme.symbol)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+
                 if isNewBest {
                     Label("summary.newBest", systemImage: "star.fill")
                         .font(.headline)
@@ -85,7 +91,7 @@ struct SummaryView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 Button {
-                    Task { await session.start() }
+                    Task { await session.start(theme: session.theme) }
                 } label: {
                     Text("summary.playAgain")
                 }

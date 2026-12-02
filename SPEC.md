@@ -36,13 +36,16 @@ scenes: endless, free, and personal. A working web prototype of the hiding is in
   times each has been found; unfound ones shown as silhouettes.
 - Haptics on find, miss and time out.
 - 14 languages: en, de, fr, es, it, pt, nl, pl, tr, ru, ja, ko, zh-Hans, zh-Hant.
-- Everything runs on the phone. Photos never leave the device.
+- Everything runs on the phone. Photos stay on the device unless the player
+  shares one as a challenge (see SHARE_CONTRACT.md).
+- Challenge a friend (1.0): share a link; the friend plays in the browser or,
+  with the app, in the app; results come back under My challenges.
 
 ## Non-goals
 
 - No in-app purchases, ads or accounts in 1.0.
-- No sharing or iMessage challenge in 1.0.
-- No network use apart from the optional feedback note.
+- No iMessage app extension (the link challenge works in any messenger).
+- No network use apart from challenge sharing and the optional feedback note.
 - No bundled depth model in 1.0 (the code leaves a slot for one, see CONTRACT.md).
 
 ## Later: in-app purchases (not in 1.0)
@@ -58,6 +61,36 @@ The owner wants a paywall later, so 1.0 must not close that door:
 - Likely shape (to decide then): a few free games a day, Pro unlock (StoreKit 2,
   non-consumable or yearly) for unlimited games, extra creature sets and harder
   modes. Needs the Paid Apps Agreement in App Store Connect first.
+
+## Themed hunts (1.1)
+
+Besides the mixed game, a game's 8 photos can come from one theme. All on the
+phone; nothing new is uploaded.
+
+- Themes (`PhotoTheme`, `ios/App/Themes/`): label themes pets, beach, food,
+  nature, snow, city, sunsets (Vision `VNClassifyImageRequest` labels, any
+  theme label with confidence >= 0.3; candidate identifiers are listed in one
+  table and only those in `supportedIdentifiers()` are used); metadata themes
+  favourites, portraits, onThisDay (+/- 3 days, earlier years), lastYear (same
+  month last year) from PhotoKit alone.
+- `PhotoIndex` (actor): theme ids per asset identifier in a JSON file in
+  Application Support (excluded from backup, protection until first unlock).
+  Scans newest first from ~299 px thumbnails at `.utility` priority, 3 photos at
+  a time, saves every 50, at most 1500 new photos per launch, paused while a
+  game is on screen, entries for deleted photos dropped. `ThemeModel` publishes
+  per-theme counts and "scanned x of y".
+- `pickSmart(count:theme:)`: the pool is the theme's photos, then sampled and
+  scored as usual. Playable with >= 8 photos; `GameSession.start(theme:)` plays a
+  shorter game with 3-7, nothing below 3. `start()` is the mixed game;
+  challenges stay theme-less. Summary and the in-game bar show the theme.
+- Daily hunt: one theme per day, chosen from the playable ones and stored with
+  the date; "Today's hunt" card on Home, "Themes" screen with a card per theme.
+- Paywall-ready: `PhotoTheme.tier` (free: pets, beach, food, nature,
+  favourites, onThisDay; pro: the rest) and `ThemeAccess.isUnlocked(_:)`, which
+  returns true for everything for now; every themed Play goes through it. No
+  lock, price or "Pro" text in the UI.
+- DEBUG launch arguments: `-themeDebug` (prints identifiers kept/dropped, index
+  progress, counts), `-demoThemes themes|home` (staged screens).
 
 ## Evidence of demand
 

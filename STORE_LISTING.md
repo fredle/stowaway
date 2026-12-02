@@ -40,6 +40,12 @@ HOW IT PLAYS
 - Score 100 points plus 10 for every second left on the clock.
 - When time runs out the creature is revealed, so you always see where it was.
 
+THEMED HUNTS
+Want a game from just one kind of photo? Pick a theme: pets, beach, food, nature, snow,
+city, sunsets, favourites, portraits, on this day, or last year. Stowaway sorts your photos
+into themes on your iPhone, in the background, and nothing is uploaded. A new featured
+hunt appears every day.
+
 COLLECT THEM ALL
 Five species live in your photos: Moss, Ember, Plum, Dusk and Biscuit. The
 collection page shows how many of each you have found; the ones you have not met

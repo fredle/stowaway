@@ -28,6 +28,8 @@ enum GamePhase: Equatable {
     /// Non-nil while playing a friend's challenge link (a one-round game that
     /// does not touch best score or streak).
     @Published private(set) var challenge: ShareChallengeContext?
+    /// The theme of the current game; nil for the normal mixed game and challenges.
+    @Published private(set) var theme: PhotoTheme?
 
     private let library: PhotoLibrary
     private let store: GameStore
@@ -58,11 +60,24 @@ enum GamePhase: Equatable {
 
     // MARK: - Public API
 
+    /// The normal mixed game. The one entry point for starting a game, so a
+    /// daily limit can later gate it in one place.
     func start() async {
+        await start(theme: nil)
+    }
+
+    /// A game from one theme's photos (nil = mixed). Themed Plays are gated
+    /// by `ThemeAccess`.
+    func start(theme: PhotoTheme?) async {
         generation += 1
         let gen = generation
         cancelTasks()
         resetState()
+        if let theme, !ThemeAccess.isUnlocked(theme) {
+            phase = .idle
+            return
+        }
+        self.theme = theme
         phase = .preparing
 
         if library.access == .unknown {
@@ -74,9 +89,10 @@ enum GamePhase: Equatable {
             return
         }
 
-        let picked = await library.pickSmart(count: GameRules.photosPerGame + 4)
+        let picked = await library.pickSmart(count: GameRules.photosPerGame + 4, theme: theme)
         guard gen == generation else { return }
-        guard !picked.isEmpty else {
+        // A themed game needs at least 3 photos; fewer than a full game plays shorter.
+        guard theme == nil ? !picked.isEmpty : picked.count >= 3 else {
             phase = .failed(.noPhotos)
             return
         }
@@ -180,6 +196,7 @@ enum GamePhase: Equatable {
         hintCentre = nil
         missCount = 0
         challenge = nil
+        theme = nil
     }
 
     private func cancelTasks() {
