@@ -272,7 +272,7 @@ enum GamePhase: Equatable {
                 }
                 guard let image = loaded else { continue }
                 if Task.isCancelled || self.generation != gen { return nil }
-                if let built = await RoundBuilder.build(from: image, difficulty: self.difficulty) {
+                if let built = await RoundBuilder.build(from: image, difficulty: self.difficulty, festive: self.theme == .festive) {
                     if self.generation == gen, let date = ref.creationDate { self.roundDates[built.id] = date }
                     return built
                 }
@@ -312,7 +312,7 @@ enum GamePhase: Equatable {
         phase = .playing
         startTimer(gen: gen)
         // A themed game counts as used as soon as its first round is shown.
-        if roundsBuilt == 1, theme != nil { ThemeAccess.consume(isDailyHunt: isDailyHunt) }
+        if roundsBuilt == 1, let theme { ThemeAccess.consume(theme: theme, isDailyHunt: isDailyHunt) }
 
         if roundsBuilt < roundCount {
             pendingTask = makeBuildTask(gen: gen)

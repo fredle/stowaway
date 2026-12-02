@@ -1,9 +1,18 @@
 import UIKit
 
 enum CreatureArt {
+    /// A Santa hat (Festive). Colours are RGB 0...255; in a hidden-creature
+    /// sprite they are pulled towards the photo like the body is.
+    struct Hat {
+        var red: [Double]
+        var white: [Double]
+
+        static let standard = Hat(red: FestiveHat.red, white: FestiveHat.white)
+    }
+
     /// The creature on a transparent square, for the collection and results.
     /// `silhouette` draws it as a flat dark shape.
-    static func image(species: Species, side: CGFloat, silhouette: Bool) -> UIImage {
+    static func image(species: Species, side: CGFloat, silhouette: Bool, hat: Bool = false) -> UIImage {
         let scale: CGFloat = 3
         let px = max(1, Int((max(side, 1) * scale).rounded()))
         let fpx = CGFloat(px)
@@ -19,7 +28,7 @@ enum CreatureArt {
             // y-down drawing space, so memory row 0 is the top (ears up).
             ctx.translateBy(x: 0, y: fpx)
             ctx.scaleBy(x: 1, y: -1)
-            drawShapes(in: ctx, s: fpx, ears: species.ears, body: body)
+            drawShapes(in: ctx, s: fpx, ears: species.ears, body: body, hat: hat ? .standard : nil)
             if silhouette {
                 ctx.setBlendMode(.sourceIn)
                 ctx.setFillColor(CGColor(srgbRed: 0.16, green: 0.16, blue: 0.19, alpha: 1))
@@ -35,7 +44,7 @@ enum CreatureArt {
     /// rotation, optional mirror, 0.86 scale, then a gaussian blur of `blur`
     /// pixels (standard deviation). Returns S*S*4 un-premultiplied RGBA values
     /// in 0...255, rows top-down (like canvas getImageData).
-    static func sprite(side: Int, ears: Species.Ears, body: [Double],
+    static func sprite(side: Int, ears: Species.Ears, body: [Double], hat: Hat? = nil,
                        rotation: Double, mirror: Bool, blur: Double) -> [Double] {
         let S = max(1, side)
         let fs = CGFloat(S)
@@ -54,7 +63,7 @@ enum CreatureArt {
             if mirror { ctx.scaleBy(x: -1, y: 1) }
             ctx.scaleBy(x: 0.86, y: 0.86)
             ctx.translateBy(x: -half, y: -half)
-            drawShapes(in: ctx, s: fs, ears: ears, body: body)
+            drawShapes(in: ctx, s: fs, ears: ears, body: body, hat: hat)
         }
         var f = buf.map { Double($0) }
         if blur >= 0.2 {
@@ -79,7 +88,7 @@ enum CreatureArt {
     // MARK: - Drawing (port of drawCreature)
 
     /// Draws in a y-down space of side `s` (the caller flips the CTM).
-    private static func drawShapes(in ctx: CGContext, s: CGFloat, ears: Species.Ears, body: [Double]) {
+    private static func drawShapes(in ctx: CGContext, s: CGFloat, ears: Species.Ears, body: [Double], hat: Hat? = nil) {
         func color(_ c: [Double], _ k: Double = 1) -> CGColor {
             func ch(_ v: Double) -> CGFloat {
                 CGFloat(min(max((v * k).rounded(), 0), 255) / 255)
@@ -178,6 +187,46 @@ enum CreatureArt {
             if i == 0 { ctx.move(to: p) } else { ctx.addLine(to: p) }
         }
         ctx.strokePath()
+
+        if let hat { drawHat(in: ctx, s: s, hat: hat, color: color) }
+    }
+
+    /// A floppy Santa hat on top of the head: red cone leaning right, white
+    /// brim and pom-pom, with a soft shade under the brim and on the cone.
+    /// Drawn after the face, in the same unit space as the body.
+    private static func drawHat(in ctx: CGContext, s: CGFloat, hat: Hat, color: ([Double], Double) -> CGColor) {
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * s, y: y * s) }
+        func ell(_ x: CGFloat, _ y: CGFloat, _ rx: CGFloat, _ ry: CGFloat, _ fill: CGColor) {
+            ctx.setFillColor(fill)
+            ctx.fillEllipse(in: CGRect(x: (x - rx) * s, y: (y - ry) * s, width: 2 * rx * s, height: 2 * ry * s))
+        }
+        let red = color(hat.red, 1)
+        let redShade = color(hat.red, 0.72)
+        let white = color(hat.white, 1)
+        let whiteShade = color(hat.white, 0.82)
+
+        // cone
+        let cone = CGMutablePath()
+        cone.move(to: p(0.31, 0.31))
+        cone.addQuadCurve(to: p(0.71, 0.11), control: p(0.33, 0.07))
+        cone.addQuadCurve(to: p(0.69, 0.31), control: p(0.70, 0.22))
+        cone.closeSubpath()
+        ctx.addPath(cone)
+        ctx.setFillColor(red)
+        ctx.fillPath()
+        // shade on the right side of the cone
+        ctx.saveGState()
+        ctx.addPath(cone)
+        ctx.clip()
+        ell(0.74, 0.27, 0.12, 0.2, redShade)
+        ctx.restoreGState()
+
+        // brim, with a shade just under it
+        ell(0.5, 0.325, 0.2, 0.03, whiteShade)
+        ell(0.5, 0.305, 0.2, 0.038, white)
+        // pom-pom
+        ell(0.715, 0.115, 0.055, 0.055, white)
+        ell(0.73, 0.13, 0.03, 0.03, whiteShade)
     }
 
     // MARK: - Blur

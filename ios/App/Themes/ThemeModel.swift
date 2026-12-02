@@ -98,7 +98,7 @@ import SwiftUI
         total = 2400
         scanning = true
         counts = [.pets: 41, .beach: 12, .food: 14, .nature: 27, .snow: 9, .city: 22, .sunsets: 15,
-                  .favourites: 18, .onThisDay: 5, .portraits: 9, .lastYear: 16]
+                  .favourites: 18, .onThisDay: 5, .portraits: 9, .lastYear: 16, .festive: 14]
         refreshDaily()
     }
 

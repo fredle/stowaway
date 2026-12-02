@@ -131,6 +131,7 @@ private final class PhotoLoadGate: @unchecked Sendable {
             meta.isDepthEffect = asset.mediaSubtypes.contains(.photoDepthEffect)
             meta.isFavorite = asset.isFavorite
             meta.hasLocation = asset.location != nil
+            meta.festiveBoost = Festive.boosts(asset.creationDate)
             candidates.append((asset.localIdentifier, meta))
             if let date = asset.creationDate { dates[asset.localIdentifier] = date }
         }
@@ -264,6 +265,12 @@ private final class PhotoLoadGate: @unchecked Sendable {
             } else {
                 predicates.append(NSPredicate(value: false))
             }
+        case .festive:
+            // 1 December to 6 January, in each of the last 40 seasons (dates in Festive.swift).
+            let ranges = Festive.dateRanges(now: now).map {
+                NSPredicate(format: "creationDate >= %@ AND creationDate < %@", $0.from as NSDate, $0.to as NSDate)
+            }
+            predicates.append(NSCompoundPredicate(orPredicateWithSubpredicates: ranges))
         case .pets, .beach, .food, .nature, .snow, .city, .sunsets:
             predicates.append(NSPredicate(value: false))
         }

@@ -6,7 +6,7 @@ import Foundation
 enum Compositor {
     static func hide(in image: inout PixelImage, map D: NearnessMap,
                      spot: SpotFinder.Spot, species: Species,
-                     difficulty: Difficulty = .normal) -> HiddenTarget {
+                     difficulty: Difficulty = .normal, festive: Bool = false) -> HiddenTarget {
         let W = image.width
         let H = image.height
         let px = image.data   // the untouched photo, for reading
@@ -98,7 +98,12 @@ enum Compositor {
             }
         }
 
-        var C = CreatureArt.sprite(side: S, ears: species.ears, body: body,
+        // Festive: a Santa hat that camouflages like the body (same pull towards the local colour).
+        let hat: CreatureArt.Hat? = festive
+            ? CreatureArt.Hat(red: zip(FestiveHat.red, local).map { $0 + ($1 - $0) * camo },
+                              white: zip(FestiveHat.white, local).map { $0 + ($1 - $0) * camo })
+            : nil
+        var C = CreatureArt.sprite(side: S, ears: species.ears, body: body, hat: hat,
                                    rotation: rnd(-0.2, 0.2), mirror: Double.random(in: 0..<1) < 0.5,
                                    blur: blurPx)
         let satK = clamp(saturation(px) / 0.22, 0, 1)   // grey photo, grey creature

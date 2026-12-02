@@ -24,7 +24,7 @@ struct ThemesView: View {
                     .frame(maxWidth: .infinity)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12, alignment: .top)], spacing: 12) {
-                    ForEach(PhotoTheme.allCases) { theme in
+                    ForEach(orderedThemes) { theme in
                         ThemeCardView(theme: theme)
                     }
                 }
@@ -42,9 +42,22 @@ struct ThemesView: View {
         .task { await themes.refreshMetadataCounts() }
     }
 
+    /// Festive first while it is in season; otherwise in declaration order.
+    private var orderedThemes: [PhotoTheme] {
+        let all = PhotoTheme.allCases
+        guard Festive.isInSeason() else { return all }
+        return [.festive] + all.filter { $0 != .festive }
+    }
+
     /// Free games left (or none), and the way into the paywall.
     private var unlockBanner: some View {
         VStack(spacing: 10) {
+            if Festive.isFree {
+                Text(Theme.format("festive.banner", Festive.endDateText()))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .multilineTextAlignment(.center)
+            }
             if store.freeThemedGamesLeft > 0 {
                 Text(Theme.format("themes.freeLeft", store.freeThemedGamesLeft))
                     .font(.subheadline.weight(.semibold))
@@ -96,6 +109,11 @@ struct ThemeCardView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: descriptionHeight, alignment: .topLeading)
+            if theme == .festive, !store.isUnlocked, Festive.isFree {
+                Text(Festive.freeUntilText)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+            }
             Spacer(minLength: 0)
             switch state {
             case .playable:
@@ -183,6 +201,7 @@ struct TodayHuntCard: View {
     /// "Free today" while the daily game is unplayed, else the free games left.
     private var badgeText: String? {
         guard !store.isUnlocked else { return nil }
+        if theme == .festive, Festive.isFree { return Festive.freeUntilText }
         if store.dailyHuntAvailable { return Theme.loc("themes.freeToday") }
         if store.freeThemedGamesLeft > 0 { return Theme.format("themes.freeLeft", store.freeThemedGamesLeft) }
         return nil

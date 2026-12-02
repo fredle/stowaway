@@ -143,6 +143,12 @@ struct GameView: View {
                 ProgressView().tint(Theme.accent)
             }
 
+            // Festive find moment: a little snow over the photo (still when Reduce Motion is on).
+            if session.theme == .festive, case .roundOver(true) = session.phase {
+                SnowView(flakes: 30, opacity: 0.8)
+                    .transition(.opacity)
+            }
+
             if case .roundOver(let found) = session.phase, let round = session.round {
                 resultCard(found: found, round: round)
             }

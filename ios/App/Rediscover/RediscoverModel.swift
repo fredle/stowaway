@@ -149,6 +149,11 @@ struct RediscoverSectionInfo: Identifiable {
     func refresh() async {
         guard !staged else { return }
         var list: [RediscoverSectionInfo] = []
+        // In December, last Christmases come first (the Rediscover side of the Festive boost).
+        if Festive.boostActive() {
+            let photos = await photos(for: .theme(.festive))
+            if photos.count > 0 { list.append(RediscoverSectionInfo(section: .theme(.festive), photos: photos)) }
+        }
         for section in [RediscoverSection.onThisDay, .favourites, .portraits] {
             let photos = await photos(for: section)
             if photos.count > 0 { list.append(RediscoverSectionInfo(section: section, photos: photos)) }
@@ -177,6 +182,10 @@ struct RediscoverSectionInfo: Identifiable {
             let options = PHFetchOptions()
             options.predicate = NSPredicate(format: "(mediaSubtypes & %d) == 0",
                                             PHAssetMediaSubtype.photoScreenshot.rawValue)
+            options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+            return RediscoverPhotos(fetch: PHAsset.fetchAssets(with: .image, options: options))
+        case .theme(let theme) where theme.kind == .metadata:
+            let options = PhotoLibrary.metadataOptions(theme)
             options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
             return RediscoverPhotos(fetch: PHAsset.fetchAssets(with: .image, options: options))
         case .theme(let theme):

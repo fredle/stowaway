@@ -10,6 +10,8 @@ struct PhotoMeta: Sendable {
     var isDepthEffect = false
     var isFavorite = false
     var hasLocation = false
+    /// Late-December photo of a past year, in December (Festive.boosts).
+    var festiveBoost = false
 }
 
 struct PhotoScore: @unchecked Sendable {
@@ -103,6 +105,7 @@ enum PhotoScorer {
         if meta.isDepthEffect { score += 0.3; notes.append("portrait") }
         if meta.isFavorite { score += 0.3; notes.append("fav") }
         if meta.hasLocation { score += 0.1 }
+        if meta.festiveBoost { score += Festive.boostScore; notes.append("festive") }
 
         // Pixels: brightness and sharpness.
         if let q = lumaStats(cg) {

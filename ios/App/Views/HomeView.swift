@@ -17,7 +17,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     VStack(spacing: 12) {
-                        Image(uiImage: CreatureArt.image(species: Species.all[0], side: 140, silhouette: false))
+                        Image(uiImage: CreatureArt.image(species: Species.all[0], side: 140, silhouette: false, hat: Festive.isInSeason()))
                             .resizable()
                             .scaledToFit()
                             .frame(width: 112, height: 112)
@@ -112,6 +112,12 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Theme.background.ignoresSafeArea())
+            .overlay {
+                // Light snow in the festive season, over the page but never in the way.
+                if Festive.isInSeason() {
+                    SnowView(flakes: 22, opacity: 0.6).ignoresSafeArea()
+                }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { FeedbackButton() }

@@ -10,6 +10,8 @@ enum PhotoTheme: String, CaseIterable, Identifiable, Sendable {
     case pets, beach, food, nature, snow, city, sunsets
     // Found from PhotoKit metadata alone (instant).
     case favourites, portraits, onThisDay, lastYear
+    // Festive: photos from 1 Dec to 6 Jan of any year (Festive.swift); free in that window.
+    case festive
 
     enum Kind { case label, metadata }
 
@@ -18,7 +20,7 @@ enum PhotoTheme: String, CaseIterable, Identifiable, Sendable {
     var kind: Kind {
         switch self {
         case .pets, .beach, .food, .nature, .snow, .city, .sunsets: return .label
-        case .favourites, .portraits, .onThisDay, .lastYear: return .metadata
+        case .favourites, .portraits, .onThisDay, .lastYear, .festive: return .metadata
         }
     }
 
@@ -35,6 +37,7 @@ enum PhotoTheme: String, CaseIterable, Identifiable, Sendable {
         case .portraits: return "person.crop.circle.fill"
         case .onThisDay: return "calendar"
         case .lastYear: return "clock.arrow.circlepath"
+        case .festive: return "gift.fill"
         }
     }
 
@@ -57,7 +60,7 @@ enum PhotoTheme: String, CaseIterable, Identifiable, Sendable {
         case .snow: return 0.3
         case .city: return 0.3
         case .sunsets: return 0.3
-        case .favourites, .portraits, .onThisDay, .lastYear: return 1
+        case .favourites, .portraits, .onThisDay, .lastYear, .festive: return 1
         }
     }
 
@@ -85,7 +88,7 @@ enum PhotoTheme: String, CaseIterable, Identifiable, Sendable {
                     "bridge", "tower", "road", "alley"]
         case .sunsets:
             return ["sunset_sunrise", "sunset", "sunrise", "dusk", "dawn", "twilight", "evening"]
-        case .favourites, .portraits, .onThisDay, .lastYear:
+        case .favourites, .portraits, .onThisDay, .lastYear, .festive:
             return []
         }
     }
