@@ -47,7 +47,7 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
         .sheet(item: $purchases.paywallRequest) { request in
-            PaywallView(request: request)
+            GrownUpsGated(inSheet: true) { PaywallView(request: request) }
                 .environmentObject(purchases)
                 .environmentObject(session)
                 .preferredColorScheme(.dark)

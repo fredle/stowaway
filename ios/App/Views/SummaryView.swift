@@ -6,6 +6,7 @@ struct SummaryView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var store: GameStore
     @EnvironmentObject private var purchases: Store
+    @State private var gatePassed = false
 
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 64
     @State private var crops: [CropItem] = []
@@ -22,7 +23,7 @@ struct SummaryView: View {
     }
 
     private var isNewBest: Bool {
-        session.score > 0 && session.score == store.bestScore
+        session.score > 0 && session.score == store.best(for: session.difficulty)
     }
 
     private var averageText: String {
@@ -64,6 +65,11 @@ struct SummaryView: View {
                     Text("summary.score")
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondary)
+                    Text(Theme.format("summary.best", Theme.loc(session.difficulty.nameKey), store.best(for: session.difficulty)))
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondary)
+                        .padding(.top, 2)
                 }
 
                 VStack(spacing: 4) {
@@ -160,7 +166,8 @@ struct SummaryView: View {
                         .lineLimit(1)
                 }
             }
-            ChallengeButtonView(round: item.round, foundSeconds: item.result.found ? item.result.seconds : nil)
+            ChallengeButtonView(round: item.round, foundSeconds: item.result.found ? item.result.seconds : nil,
+                                gatePassed: $gatePassed)
                 .font(.footnote)
         }
     }

@@ -7,6 +7,9 @@ struct HomeView: View {
     @EnvironmentObject private var book: ShareBook
     @EnvironmentObject private var themes: ThemeModel
     @AppStorage(ShareClient.seenChallengeKey) private var seenChallenge = false
+    @AppStorage(Difficulty.storageKey) private var difficultyRaw = Difficulty.normal.rawValue
+
+    private var difficulty: Difficulty { Difficulty(rawValue: difficultyRaw) ?? .normal }
 
     var body: some View {
         NavigationStack {
@@ -34,18 +37,20 @@ struct HomeView: View {
                     }
                     .buttonStyle(Theme.PrimaryButtonStyle(large: true))
 
+                    difficultyPicker
+
                     if themes.accessOK, let daily = themes.playableDailyTheme {
                         TodayHuntCard(theme: daily)
                     }
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
-                        StatTileView(value: store.bestScore, labelKey: "home.best")
+                        StatTileView(value: store.best(for: difficulty), labelKey: "home.best")
                         StatTileView(value: store.streakDays, labelKey: "home.streak")
                         StatTileView(value: store.gamesPlayed, labelKey: "home.games")
                     }
 
                     NavigationLink {
-                        RediscoverView()
+                        GrownUpsGated { RediscoverView() }
                     } label: {
                         Label("rediscover.title", systemImage: "photo.stack")
                             .frame(maxWidth: .infinity)
@@ -98,6 +103,28 @@ struct HomeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { FeedbackButton() }
+            }
+        }
+    }
+}
+
+extension HomeView {
+    /// Easy / Normal / Hard under Play, saved on the device.
+    private var difficultyPicker: some View {
+        VStack(spacing: 6) {
+            Picker(selection: $difficultyRaw) {
+                ForEach(Difficulty.allCases) { level in
+                    Text(LocalizedStringKey(level.nameKey)).tag(level.rawValue)
+                }
+            } label: {
+                Text("difficulty.title")
+            }
+            .pickerStyle(.segmented)
+            if difficulty == .easy {
+                Text("difficulty.easyHint")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondary)
+                    .multilineTextAlignment(.center)
             }
         }
     }

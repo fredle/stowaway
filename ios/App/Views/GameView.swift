@@ -73,13 +73,15 @@ struct GameView: View {
                 .foregroundStyle(Theme.accent)
                 .lineLimit(1)
 
-            Button {
-                session.useHint()
-            } label: {
-                Label("game.hint", systemImage: "lightbulb")
+            if session.difficulty.hasHintButton {
+                Button {
+                    session.useHint()
+                } label: {
+                    Label("game.hint", systemImage: "lightbulb")
+                }
+                .buttonStyle(Theme.SecondaryButtonStyle())
+                .disabled(!isPlaying || session.hintCentre != nil)
             }
-            .buttonStyle(Theme.SecondaryButtonStyle())
-            .disabled(!isPlaying || session.hintCentre != nil)
         }
         .padding(.horizontal, Theme.padding)
         .padding(.vertical, 8)
@@ -88,7 +90,7 @@ struct GameView: View {
     // MARK: Timer bar
 
     private var timerBar: some View {
-        let fraction = max(0, min(1, session.timeLeft / GameRules.roundSeconds))
+        let fraction = max(0, min(1, session.timeLeft / session.roundSeconds))
         let low = session.timeLeft <= 8
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
@@ -117,6 +119,8 @@ struct GameView: View {
                     acceptsTaps: isPlaying,
                     hintRing: hintRing(for: round),
                     revealRing: revealRing(for: round),
+                    glowRing: glowRing(for: round),
+                    gentleMiss: session.difficulty == .easy,
                     onTap: { point, minRadius in
                         let hit = session.tap(at: point, minRadius: minRadius)
                         if hit {
@@ -144,6 +148,13 @@ struct GameView: View {
         guard let centre = session.hintCentre else { return nil }
         return ZoomablePhotoView.Ring(center: centre,
                                       radius: GameRules.hintRadiusFraction * Double(round.pixelWidth))
+    }
+
+    /// Easy: after 15 s the area around the creature glows (no cost, no button).
+    private func glowRing(for round: PreparedRound) -> ZoomablePhotoView.Ring? {
+        guard session.glowing, isPlaying else { return nil }
+        let radius = max(round.target.radius * 2.5, 0.07 * Double(round.pixelWidth))
+        return ZoomablePhotoView.Ring(center: CGPoint(x: round.target.x, y: round.target.y), radius: radius)
     }
 
     private func revealRing(for round: PreparedRound) -> ZoomablePhotoView.Ring? {

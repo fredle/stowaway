@@ -5,7 +5,8 @@ import Foundation
 /// a contact shadow, and returns the tap target.
 enum Compositor {
     static func hide(in image: inout PixelImage, map D: NearnessMap,
-                     spot: SpotFinder.Spot, species: Species) -> HiddenTarget {
+                     spot: SpotFinder.Spot, species: Species,
+                     difficulty: Difficulty = .normal) -> HiddenTarget {
         let W = image.width
         let H = image.height
         let px = image.data   // the untouched photo, for reading
@@ -39,7 +40,7 @@ enum Compositor {
         }
         let local: [Double] = n > 0 ? [r / Double(n), g / Double(n), b / Double(n)] : [128, 128, 128]
         let luma = (0.3 * local[0] + 0.59 * local[1] + 0.11 * local[2]) / 255
-        let camo = spot.behind ? 0.4 : 0.6
+        let camo = spot.behind ? difficulty.camouflageBehind : difficulty.camouflageOpen
         let base = [species.red, species.green, species.blue]
         let body = [0, 1, 2].map { base[$0] + (local[$0] - base[$0]) * camo }
 

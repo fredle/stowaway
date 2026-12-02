@@ -30,6 +30,14 @@ enum GamePhase: Equatable {
     @Published private(set) var challenge: ShareChallengeContext?
     /// The theme of the current game; nil for the normal mixed game and challenges.
     @Published private(set) var theme: PhotoTheme?
+    /// The rules of the current game: the saved choice when it started, always
+    /// Normal for a friend's challenge.
+    @Published private(set) var difficulty: Difficulty = .normal
+    /// Easy only: the area around the creature glows once the round is old enough.
+    @Published private(set) var glowing = false
+
+    /// Length of a round in the current game, seconds.
+    var roundSeconds: Double { difficulty.roundSeconds }
 
     private let library: PhotoLibrary
     private let store: GameStore
@@ -83,6 +91,9 @@ enum GamePhase: Equatable {
         }
         self.theme = theme
         self.isDailyHunt = isDailyHunt
+        difficulty = Difficulty.stored
+        timeLeft = difficulty.roundSeconds
+        roundCount = difficulty.photosPerGame
         phase = .preparing
 
         if library.access == .unknown {
@@ -94,7 +105,7 @@ enum GamePhase: Equatable {
             return
         }
 
-        let picked = await library.pickSmart(count: GameRules.photosPerGame + 4, theme: theme)
+        let picked = await library.pickSmart(count: difficulty.photosPerGame + 4, theme: theme)
         guard gen == generation else { return }
         // A themed game needs at least 3 photos; fewer than a full game plays shorter.
         guard theme == nil ? !picked.isEmpty : picked.count >= 3 else {
@@ -102,7 +113,7 @@ enum GamePhase: Equatable {
             return
         }
         refs = picked
-        roundCount = min(GameRules.photosPerGame, picked.count)
+        roundCount = min(difficulty.photosPerGame, picked.count)
         await advance(gen: gen)
     }
 
@@ -122,19 +133,19 @@ enum GamePhase: Equatable {
         let radius = max(target.radius, minRadius)
         if distance <= radius {
             let left = max(timeLeft, 0)
-            let seconds = min(max(GameRules.roundSeconds - left, 0), GameRules.roundSeconds)
+            let seconds = min(max(roundSeconds - left, 0), roundSeconds)
             let points = GameRules.basePoints + GameRules.pointsPerSecondLeft * Int(left)
             endRound(found: true, seconds: seconds, points: points)
             return true
         }
         missCount += 1
-        timeLeft -= GameRules.missPenalty
+        timeLeft -= difficulty.missPenalty
         if timeLeft <= 0 { timeOut() }
         return false
     }
 
     func useHint() {
-        guard phase == .playing, !hintUsed, let round else { return }
+        guard difficulty.hasHintButton, phase == .playing, !hintUsed, let round else { return }
         hintUsed = true
         timeLeft -= GameRules.hintPenalty
         if timeLeft <= 0 {
@@ -159,11 +170,12 @@ enum GamePhase: Equatable {
         cancelTasks()
         resetState()
         challenge = context
+        difficulty = .normal   // the creature is baked into the shared picture
         roundCount = 1
         roundsBuilt = 1
         round = built
         roundIndex = 0
-        timeLeft = GameRules.roundSeconds
+        timeLeft = difficulty.roundSeconds
         phase = .playing
         startTimer(gen: generation)
     }
@@ -199,7 +211,7 @@ enum GamePhase: Equatable {
         round = nil
         roundIndex = 0
         roundCount = GameRules.photosPerGame
-        timeLeft = GameRules.roundSeconds
+        timeLeft = difficulty.roundSeconds
         score = 0
         lastPoints = 0
         results = []
@@ -208,6 +220,8 @@ enum GamePhase: Equatable {
         missCount = 0
         challenge = nil
         theme = nil
+        difficulty = .normal
+        glowing = false
         isDailyHunt = false
         roundDates = [:]
     }
@@ -227,7 +241,7 @@ enum GamePhase: Equatable {
                 self.cursor += 1
                 guard let image = await self.library.load(ref) else { continue }
                 if Task.isCancelled || self.generation != gen { return nil }
-                if let built = await RoundBuilder.build(from: image) {
+                if let built = await RoundBuilder.build(from: image, difficulty: self.difficulty) {
                     if self.generation == gen, let date = ref.creationDate { self.roundDates[built.id] = date }
                     return built
                 }
@@ -260,9 +274,10 @@ enum GamePhase: Equatable {
         roundsBuilt += 1
         round = built
         roundIndex = roundsBuilt - 1
-        timeLeft = GameRules.roundSeconds
+        timeLeft = difficulty.roundSeconds
         hintCentre = nil
         hintUsed = false
+        glowing = false
         phase = .playing
         startTimer(gen: gen)
         // A themed game counts as used as soon as its first round is shown.
@@ -296,12 +311,12 @@ enum GamePhase: Equatable {
 
     private func timeOut() {
         timeLeft = 0
-        endRound(found: false, seconds: GameRules.roundSeconds, points: 0)
+        endRound(found: false, seconds: roundSeconds, points: 0)
     }
 
     private func finishGame() {
         guard case .roundOver = phase else { return }
-        store.record(results: results, score: score)
+        store.record(results: results, score: score, difficulty: difficulty)
         phase = .finished
     }
 
@@ -326,7 +341,11 @@ enum GamePhase: Equatable {
         // Paused while the app is not active; the cap also swallows time spent suspended.
         guard UIApplication.shared.applicationState == .active else { return }
         timeLeft -= min(max(elapsed, 0), 0.5)
-        if timeLeft <= 0 { timeOut() }
+        if timeLeft <= 0 {
+            timeOut()
+        } else if !glowing, let after = difficulty.glowAfter, roundSeconds - timeLeft >= after {
+            glowing = true
+        }
     }
 }
 

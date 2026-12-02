@@ -25,8 +25,12 @@ struct ChallengeButtonView: View {
     let round: PreparedRound
     /// The player's own find time, nil when the creature was not found.
     let foundSeconds: Double?
+    /// Lets a screen with many buttons share one pass of the grown-ups check.
+    var gatePassed: Binding<Bool>? = nil
 
     @EnvironmentObject private var book: ShareBook
+    @State private var localGatePassed = false
+    @State private var showGate = false
     @State private var working = false
     @State private var showExplainer = false
     @State private var errorText: String?
@@ -60,6 +64,14 @@ struct ChallengeButtonView: View {
                     .multilineTextAlignment(.center)
             }
         }
+        .sheet(isPresented: $showGate) {
+            GrownUpsGateSheet {
+                passed.wrappedValue = true
+                showGate = false
+                proceed()
+            }
+            .preferredColorScheme(.dark)
+        }
         .sheet(isPresented: $showExplainer) {
             ShareExplainerView(initialName: ShareClient.firstName,
                                onContinue: { name in
@@ -72,7 +84,18 @@ struct ChallengeButtonView: View {
         }
     }
 
+    private var passed: Binding<Bool> { gatePassed ?? $localGatePassed }
+
     private func tapped() {
+        // On Easy (younger players) sharing needs the grown-ups check first.
+        if Difficulty.stored == .easy && !passed.wrappedValue {
+            showGate = true
+            return
+        }
+        proceed()
+    }
+
+    private func proceed() {
         if let entry = existing {
             present(entry)
         } else if ShareClient.explainerSeen {

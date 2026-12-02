@@ -16,7 +16,19 @@ enum SpotFinder {
         let behind: Bool
     }
 
-    static func find(in map: NearnessMap) -> Spot {
+    static func find(in map: NearnessMap, difficulty: Difficulty = .normal) -> Spot {
+        // Try the difficulty's own visibility window first, then the
+        // next-closer one, before giving up and sitting in the open.
+        for window in difficulty.windows {
+            if let spot = search(in: map, window: window, scale: difficulty.creatureScale) {
+                return spot
+            }
+        }
+        return openSpot(in: map, scale: difficulty.creatureScale)
+    }
+
+    private static func search(in map: NearnessMap, window: Difficulty.VisibilityWindow,
+                               scale: Double) -> Spot? {
         let W = Double(map.width)
         let H = Double(map.height)
         func at(_ x: Double, _ y: Double) -> Double {
@@ -38,7 +50,7 @@ enum SpotFinder {
             let df = at(x + fx * 2.5 * g, y + fy * 2.5 * g)
             let dn = at(x - fx * 2.5 * g, y - fy * 2.5 * g)
             if dn - df < 24 { continue }
-            let S = W * (0.035 + 0.055 * (df / 255))
+            let S = W * (0.035 + 0.055 * (df / 255)) * scale
             let off = rnd(0.05, 0.3)
             let cx = x + fx * S * off
             let cy = y + fy * S * off
@@ -67,7 +79,7 @@ enum SpotFinder {
             let visF = Double(vis) / Double(n)
             let farF = Double(far) / Double(n)
             let eyeF = Double(eyes) / Double(eyesN)
-            if visF < 0.38 || visF > 0.8 || eyeF < 0.35 { continue }
+            if !window.visible.contains(visF) || eyeF < window.eyesMin { continue }
             let upBonus: Double = fy <= 0.3 ? 15 : 0
             let score = min(dn - df, 90) * 0.5 + upBonus - farF * 45 + rnd(0, 22)
             if best == nil || score > bestScore {
@@ -75,13 +87,17 @@ enum SpotFinder {
                 bestScore = score
             }
         }
-        if let best = best { return best }
+        return best
+    }
 
-        // No usable edge: sit in the open, small, lower half, leaning on camouflage.
+    /// No usable edge: sit in the open, small, lower half, leaning on camouflage.
+    private static func openSpot(in map: NearnessMap, scale: Double) -> Spot {
+        let W = Double(map.width)
+        let H = Double(map.height)
         let cx = rnd(0.15 * W, 0.85 * W)
         let cy = rnd(0.5 * H, 0.88 * H)
-        let d = at(cx, cy)
-        return Spot(cx: cx, cy: cy, size: W * (0.035 + 0.045 * (d / 255)),
+        let d = Double(map.at(Int(cx), Int(cy)))
+        return Spot(cx: cx, cy: cy, size: W * (0.035 + 0.045 * (d / 255)) * scale,
                     nearness: 255, visible: 1, behind: false)
     }
 
