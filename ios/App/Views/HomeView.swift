@@ -1,0 +1,89 @@
+import SwiftUI
+
+@MainActor
+struct HomeView: View {
+    @EnvironmentObject private var session: GameSession
+    @EnvironmentObject private var store: GameStore
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    VStack(spacing: 12) {
+                        Image(uiImage: CreatureArt.image(species: Species.all[0], side: 140, silhouette: false))
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 112, height: 112)
+                            .accessibilityHidden(true)
+                        Text(verbatim: "Stowaway Hunt")
+                            .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                            .multilineTextAlignment(.center)
+                        Text("home.tagline")
+                            .font(.body)
+                            .foregroundStyle(Theme.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+
+                    Button {
+                        Task { await session.start() }
+                    } label: {
+                        Text("home.play")
+                    }
+                    .buttonStyle(Theme.PrimaryButtonStyle(large: true))
+
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+                        StatTileView(value: store.bestScore, labelKey: "home.best")
+                        StatTileView(value: store.streakDays, labelKey: "home.streak")
+                        StatTileView(value: store.gamesPlayed, labelKey: "home.games")
+                    }
+
+                    NavigationLink {
+                        CollectionGridView()
+                    } label: {
+                        Label("home.collection", systemImage: "square.grid.2x2")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(Theme.SecondaryButtonStyle())
+
+                    Label("home.privacy", systemImage: "lock.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(Theme.padding * 1.25)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { FeedbackButton() }
+            }
+        }
+    }
+}
+
+@MainActor
+struct StatTileView: View {
+    let value: Int
+    let labelKey: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(verbatim: String(value))
+                .font(.system(.title, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(LocalizedStringKey(labelKey))
+                .font(.caption)
+                .foregroundStyle(Theme.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 8)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}

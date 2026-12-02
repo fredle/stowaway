@@ -1,0 +1,174 @@
+import SwiftUI
+
+@MainActor
+struct GameView: View {
+    @EnvironmentObject private var session: GameSession
+    @State private var confirmQuit = false
+
+    private var isPlaying: Bool {
+        session.phase == .playing
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            topBar
+            timerBar
+            photoArea
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .confirmationDialog("quit.title", isPresented: $confirmQuit, titleVisibility: .visible) {
+            Button("quit.action", role: .destructive) {
+                session.quit()
+            }
+            Button("quit.keep", role: .cancel) {}
+        } message: {
+            Text("quit.message")
+        }
+        .onChange(of: session.phase) { _, newPhase in
+            if case .roundOver(let found) = newPhase, !found {
+                Haptics.timeOut()
+            }
+        }
+    }
+
+    // MARK: Top bar
+
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            Button {
+                confirmQuit = true
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.headline)
+                    .frame(width: 40, height: 40)
+                    .background(Theme.card, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.text)
+            .accessibilityLabel(Text("quit.action"))
+
+            Text(Theme.format("game.round", session.roundIndex + 1, session.roundCount))
+                .font(.headline)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            Spacer(minLength: 8)
+
+            Text(verbatim: String(session.score))
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.accent)
+                .lineLimit(1)
+
+            Button {
+                session.useHint()
+            } label: {
+                Label("game.hint", systemImage: "lightbulb")
+            }
+            .buttonStyle(Theme.SecondaryButtonStyle())
+            .disabled(!isPlaying || session.hintCentre != nil)
+        }
+        .padding(.horizontal, Theme.padding)
+        .padding(.vertical, 8)
+    }
+
+    // MARK: Timer bar
+
+    private var timerBar: some View {
+        let fraction = max(0, min(1, session.timeLeft / GameRules.roundSeconds))
+        let low = session.timeLeft <= 8
+        return GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.card)
+                Capsule()
+                    .fill(low ? Theme.miss : Theme.accent)
+                    .frame(width: geo.size.width * CGFloat(fraction))
+                    .animation(.linear(duration: 0.15), value: fraction)
+            }
+        }
+        .frame(height: 10)
+        .padding(.horizontal, Theme.padding)
+        .padding(.bottom, 8)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Photo
+
+    @ViewBuilder
+    private var photoArea: some View {
+        ZStack(alignment: .bottom) {
+            if let round = session.round {
+                ZoomablePhotoView(
+                    image: round.image,
+                    roundID: round.id,
+                    acceptsTaps: isPlaying,
+                    hintRing: hintRing(for: round),
+                    revealRing: revealRing(for: round),
+                    onTap: { point, minRadius in
+                        let hit = session.tap(at: point, minRadius: minRadius)
+                        if hit {
+                            Haptics.found()
+                        } else {
+                            Haptics.miss()
+                        }
+                        return hit
+                    }
+                )
+                .background(Color.black)
+            } else {
+                Color.black
+                ProgressView().tint(Theme.accent)
+            }
+
+            if case .roundOver(let found) = session.phase, let round = session.round {
+                resultCard(found: found, round: round)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func hintRing(for round: PreparedRound) -> ZoomablePhotoView.Ring? {
+        guard let centre = session.hintCentre else { return nil }
+        return ZoomablePhotoView.Ring(center: centre,
+                                      radius: GameRules.hintRadiusFraction * Double(round.pixelWidth))
+    }
+
+    private func revealRing(for round: PreparedRound) -> ZoomablePhotoView.Ring? {
+        guard case .roundOver = session.phase else { return nil }
+        return ZoomablePhotoView.Ring(center: CGPoint(x: round.target.x, y: round.target.y),
+                                      radius: round.target.radius * 1.3)
+    }
+
+    // MARK: Result card
+
+    private func resultCard(found: Bool, round: PreparedRound) -> some View {
+        let name = Theme.loc(round.target.species.nameKey)
+        let isLast = session.roundIndex + 1 >= session.roundCount
+        let message: String
+        if found, let result = session.results.last {
+            message = Theme.format("game.found", name, result.seconds, session.lastPoints)
+        } else {
+            message = Theme.format("game.timeUp", name)
+        }
+        return VStack(spacing: 12) {
+            Text(message)
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Theme.text)
+            Button {
+                Task { await session.next() }
+            } label: {
+                Text(LocalizedStringKey(isLast ? "game.results" : "game.next"))
+            }
+            .buttonStyle(Theme.PrimaryButtonStyle())
+        }
+        .padding(16)
+        .background(Theme.card.opacity(0.96), in: RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                .stroke(Theme.border, lineWidth: 1)
+        )
+        .padding(12)
+    }
+}

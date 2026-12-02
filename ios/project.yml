@@ -7,6 +7,8 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  developmentLanguage: en
+  knownRegions: [en, de, fr, es, it, pt, nl, pl, tr, ru, ja, ko, zh-Hans, zh-Hant, Base]
 settings:
   base:
     DEVELOPMENT_TEAM: R53MF3F498
@@ -35,6 +37,9 @@ targets:
         UIRequiresFullScreen: true
         # Standard HTTPS only: skips the per-build "Missing Compliance" question.
         ITSAppUsesNonExemptEncryption: false
+        # Read-only photo access; localised in App/InfoPlist.xcstrings.
+        NSPhotoLibraryUsageDescription: Stowaway hides a creature in your own photos so you can hunt for it. Your photos stay on your phone and are never uploaded.
+        CFBundleLocalizations: [en, de, fr, es, it, pt, nl, pl, tr, ru, ja, ko, zh-Hans, zh-Hant]
         # Where FeedbackButton sends notes (Feedback.swift); empty hides it.
         FeedbackURL: "https://feedback.highbough.org/v1/feedback"
     settings:
