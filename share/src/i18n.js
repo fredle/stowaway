@@ -96,6 +96,14 @@ const en = {
   ctaBack: 'Hide one for {name}',
   backText: 'Your turn. Hide a creature in one of your own photos and send it back.',
   rank: 'Place {rank} of {total} so far.',
+  win: 'You win!',
+  lose: 'Not fast enough.',
+  beatThat: 'Can you beat that?',
+  foundFlash: 'Found it!',
+  passOn: 'Send this hunt to someone else',
+  copied: 'Link copied.',
+  androidSoon: 'Stowaway Hunt is on iPhone and iPad for now. Android is on its way.',
+  tellSender: 'Send your time back',
 };
 
 const T = { en };
@@ -141,6 +149,14 @@ T.de = {
   ctaBack: 'Versteck eins für {name}',
   backText: 'Du bist dran. Versteck ein Wesen in einem deiner eigenen Fotos und schick es zurück.',
   rank: 'Bisher Platz {rank} von {total}.',
+  win: 'Du gewinnst!',
+  lose: 'Nicht schnell genug.',
+  beatThat: 'Schaffst du es schneller?',
+  foundFlash: 'Gefunden!',
+  passOn: 'Diese Suche weiterschicken',
+  copied: 'Link kopiert.',
+  androidSoon: 'Stowaway Hunt gibt es derzeit für iPhone und iPad. Android folgt.',
+  tellSender: 'Schick deine Zeit zurück',
 };
 
 T.fr = {
@@ -184,6 +200,14 @@ T.fr = {
   ctaBack: 'Cachez-en une pour {name}',
   backText: 'À vous de jouer. Cachez une créature dans l’une de vos photos et renvoyez-la.',
   rank: 'Place {rank} sur {total} pour l’instant.',
+  win: 'Gagné !',
+  lose: 'Pas assez rapide.',
+  beatThat: 'Pouvez-vous faire mieux ?',
+  foundFlash: 'Trouvé !',
+  passOn: 'Envoyer ce défi à quelqu’un d’autre',
+  copied: 'Lien copié.',
+  androidSoon: 'Stowaway Hunt est pour l’instant sur iPhone et iPad. Android arrive bientôt.',
+  tellSender: 'Renvoyez votre temps',
 };
 
 T.es = {
@@ -227,6 +251,14 @@ T.es = {
   ctaBack: 'Esconde una para {name}',
   backText: 'Te toca. Esconde una criatura en una de tus fotos y envíala de vuelta.',
   rank: 'Puesto {rank} de {total} por ahora.',
+  win: '¡Ganaste!',
+  lose: 'No lo bastante rápido.',
+  beatThat: '¿Puedes superarlo?',
+  foundFlash: '¡Encontrado!',
+  passOn: 'Enviar este reto a otra persona',
+  copied: 'Enlace copiado.',
+  androidSoon: 'Por ahora, Stowaway Hunt está en iPhone y iPad. Android llegará pronto.',
+  tellSender: 'Envía tu tiempo de vuelta',
 };
 
 T.it = {
@@ -270,6 +302,14 @@ T.it = {
   ctaBack: 'Nascondine una per {name}',
   backText: 'Tocca a te. Nascondi una creatura in una delle tue foto e rimandala.',
   rank: 'Posizione {rank} su {total} per ora.',
+  win: 'Hai vinto!',
+  lose: 'Non abbastanza veloce.',
+  beatThat: 'Riesci a fare di meglio?',
+  foundFlash: 'Trovato!',
+  passOn: 'Invia questa sfida a qualcun altro',
+  copied: 'Link copiato.',
+  androidSoon: 'Per ora Stowaway Hunt è su iPhone e iPad. Android è in arrivo.',
+  tellSender: 'Rimanda il tuo tempo',
 };
 
 T.pt = {
@@ -313,6 +353,14 @@ T.pt = {
   ctaBack: 'Esconda uma para {name}',
   backText: 'É a sua vez. Esconda uma criatura numa das suas fotos e envie de volta.',
   rank: 'Posição {rank} de {total} até agora.',
+  win: 'Ganhou!',
+  lose: 'Não foi rápido o suficiente.',
+  beatThat: 'Consegue fazer melhor?',
+  foundFlash: 'Encontrado!',
+  passOn: 'Enviar este desafio a outra pessoa',
+  copied: 'Link copiado.',
+  androidSoon: 'Por agora, o Stowaway Hunt está no iPhone e no iPad. O Android está a caminho.',
+  tellSender: 'Envie o seu tempo de volta',
 };
 
 T.nl = {
@@ -356,6 +404,14 @@ T.nl = {
   ctaBack: 'Verstop er een voor {name}',
   backText: 'Jouw beurt. Verstop een wezentje in een van je eigen foto’s en stuur het terug.',
   rank: 'Plaats {rank} van {total} tot nu toe.',
+  win: 'Jij wint!',
+  lose: 'Niet snel genoeg.',
+  beatThat: 'Kun jij sneller?',
+  foundFlash: 'Gevonden!',
+  passOn: 'Stuur deze zoektocht door',
+  copied: 'Link gekopieerd.',
+  androidSoon: 'Stowaway Hunt is er nu voor iPhone en iPad. Android komt eraan.',
+  tellSender: 'Stuur je tijd terug',
 };
 
 T.pl = {
@@ -399,6 +455,14 @@ T.pl = {
   ctaBack: 'Ukryj jedno w odpowiedzi: {name}',
   backText: 'Twoja kolej. Ukryj stworzenie na jednym ze swoich zdjęć i odeślij.',
   rank: 'Na razie miejsce {rank} z {total}.',
+  win: 'Wygrywasz!',
+  lose: 'Za wolno.',
+  beatThat: 'Dasz radę szybciej?',
+  foundFlash: 'Znalezione!',
+  passOn: 'Wyślij to wyzwanie komuś innemu',
+  copied: 'Skopiowano link.',
+  androidSoon: 'Stowaway Hunt jest na razie na iPhone’a i iPada. Android już wkrótce.',
+  tellSender: 'Odeślij swój czas',
 };
 
 T.tr = {
@@ -442,6 +506,14 @@ T.tr = {
   ctaBack: '{name} için bir tane sakla',
   backText: 'Sıra sende. Kendi fotoğraflarından birine bir yaratık sakla ve geri gönder.',
   rank: 'Şimdilik {total} kişi arasında {rank}. sıra.',
+  win: 'Kazandın!',
+  lose: 'Yeterince hızlı değil.',
+  beatThat: 'Daha hızlı bulabilir misin?',
+  foundFlash: 'Buldun!',
+  passOn: 'Bu meydan okumayı başkasına gönder',
+  copied: 'Bağlantı kopyalandı.',
+  androidSoon: 'Stowaway Hunt şimdilik iPhone ve iPad’de. Android yolda.',
+  tellSender: 'Süreni geri gönder',
 };
 
 T.ru = {
@@ -485,6 +557,14 @@ T.ru = {
   ctaBack: '{name} ждёт ответа: спрячь одно',
   backText: 'Твой ход. Спрячь существо на одном из своих фото и отправь в ответ.',
   rank: 'Пока место {rank} из {total}.',
+  win: 'Победа!',
+  lose: 'Недостаточно быстро.',
+  beatThat: 'Сможешь быстрее?',
+  foundFlash: 'Нашёлся!',
+  passOn: 'Отправить это задание кому-то ещё',
+  copied: 'Ссылка скопирована.',
+  androidSoon: 'Stowaway Hunt пока доступна на iPhone и iPad. Версия для Android скоро появится.',
+  tellSender: 'Отправь своё время в ответ',
 };
 
 T.ja = {
@@ -528,6 +608,14 @@ T.ja = {
   ctaBack: '{name}さんにも隠して送ろう',
   backText: '次はあなたの番。自分の写真にいきものを隠して送り返そう。',
   rank: '今のところ{total}人中{rank}位。',
+  win: 'あなたの勝ち!',
+  lose: 'あと一歩。',
+  beatThat: 'もっと速く見つけられる?',
+  foundFlash: '見つけた!',
+  passOn: 'このチャレンジをほかの人に送る',
+  copied: 'リンクをコピーしました。',
+  androidSoon: 'Stowaway Huntは現在iPhoneとiPadで利用できます。Android版は準備中です。',
+  tellSender: 'タイムを送り返そう',
 };
 
 T.ko = {
@@ -571,6 +659,14 @@ T.ko = {
   ctaBack: '{name}님에게도 하나 숨겨 보내기',
   backText: '이제 내 차례. 내 사진에 생물을 숨겨서 다시 보내 보세요.',
   rank: '지금까지 {total}명 중 {rank}위.',
+  win: '이겼어요!',
+  lose: '조금 느렸어요.',
+  beatThat: '더 빨리 찾을 수 있나요?',
+  foundFlash: '찾았다!',
+  passOn: '이 챌린지를 다른 사람에게 보내기',
+  copied: '링크를 복사했어요.',
+  androidSoon: 'Stowaway Hunt는 현재 iPhone과 iPad에서 이용할 수 있어요. Android는 준비 중이에요.',
+  tellSender: '내 기록 보내기',
 };
 
 T['zh-Hans'] = {
@@ -614,6 +710,14 @@ T['zh-Hans'] = {
   ctaBack: '也给{name}藏一只',
   backText: '轮到你了。在你自己的照片里藏一只小生物,再发回去。',
   rank: '目前在 {total} 人中排第 {rank}。',
+  win: '你赢了!',
+  lose: '还不够快。',
+  beatThat: '你能更快吗?',
+  foundFlash: '找到了!',
+  passOn: '把这个挑战发给其他人',
+  copied: '链接已复制。',
+  androidSoon: 'Stowaway Hunt 目前支持 iPhone 和 iPad。Android 版即将推出。',
+  tellSender: '把你的成绩发回去',
 };
 
 T['zh-Hant'] = {
@@ -657,6 +761,14 @@ T['zh-Hant'] = {
   ctaBack: '也給{name}藏一隻',
   backText: '換你了。在你自己的照片裡藏一隻小生物,再傳回去。',
   rank: '目前在 {total} 人中排第 {rank}。',
+  win: '你贏了!',
+  lose: '還不夠快。',
+  beatThat: '你能更快嗎?',
+  foundFlash: '找到了!',
+  passOn: '把這項挑戰傳給其他人',
+  copied: '已複製連結。',
+  androidSoon: 'Stowaway Hunt 目前支援 iPhone 和 iPad。Android 版即將推出。',
+  tellSender: '把你的成績傳回去',
 };
 
 export function strings(lang) {

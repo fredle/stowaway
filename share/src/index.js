@@ -1,7 +1,7 @@
 // Stowaway share server: Cloudflare Worker (R2 + KV), plain ES modules.
 import {
   ORIGIN, ID_RE, MAX_IMAGE, MAX_TEASER, MAX_META, MAX_JSON_BODY, MAX_RESULTS, CREATES_PER_DAY,
-  EVENT_TYPES, generateId, generateToken, sha256Hex, safeEqual, bearer, expiresAtFrom, isoNoMs, isExpired, utcDay, isJpeg,
+  EVENT_TYPES, platformOf, rescueId, generateId, generateToken, sha256Hex, safeEqual, bearer, expiresAtFrom, isoNoMs, isExpired, utcDay, isJpeg,
   validateMeta, validateResult, validateReport, json, err,
 } from './util.js';
 import { pickLang } from './i18n.js';
@@ -253,22 +253,23 @@ async function serveJpeg(env, id, name) {
 
 async function challengePageResponse(request, env, id) {
   const nonce = makeNonce();
+  const platform = platformOf(request.headers.get('User-Agent'));
   const accept = request.headers.get('Accept-Language');
   const r = await loadPublic(env, id);
   if (!r.meta) {
     const lang = pickLang(accept, 'en');
     return r.status === 'expired'
-      ? htmlResponse(410, expiredPage(lang, nonce), nonce)
-      : htmlResponse(404, notFoundPage(lang, nonce), nonce);
+      ? htmlResponse(410, expiredPage(lang, nonce, platform), nonce)
+      : htmlResponse(404, notFoundPage(lang, nonce, platform), nonce);
   }
   const lang = pickLang(accept, r.meta.lang);
-  return htmlResponse(200, challengePage(lang, r.meta, id, nonce), nonce);
+  return htmlResponse(200, challengePage(lang, r.meta, id, nonce, platform), nonce);
 }
 
 function simplePage(request, build, status = 200) {
   const nonce = makeNonce();
   const lang = pickLang(request.headers.get('Accept-Language'), 'en');
-  return htmlResponse(status, build(lang, nonce), nonce);
+  return htmlResponse(status, build(lang, nonce, platformOf(request.headers.get('User-Agent'))), nonce);
 }
 
 // ---------- router ----------
@@ -310,8 +311,12 @@ export async function handle(request, env) {
   if ((m = /^\/c\/([^/]+)\/(image|teaser)\.jpg$/.exec(path))) {
     return method === 'GET' ? serveJpeg(env, m[1], `${m[2]}.jpg`) : methodNotAllowed('GET');
   }
-  if ((m = /^\/c\/([^/]+)$/.exec(path))) {
+  if ((m = /^\/c\/([A-Za-z0-9]{8})$/.exec(path))) {
     return method === 'GET' ? challengePageResponse(request, env, m[1]) : methodNotAllowed('GET');
+  }
+  // Damaged links (share text glued to the link, trailing punctuation, /photo/ID): send them to the real page.
+  if (method === 'GET' && !path.startsWith('/api/') && (m = rescueId(path))) {
+    return new Response(null, { status: 302, headers: { location: '/c/' + m, 'cache-control': 'no-store' } });
   }
   if (path === '/') return method === 'GET' ? simplePage(request, landingPage) : methodNotAllowed('GET');
   if (path === '/privacy') return method === 'GET' ? simplePage(request, privacyPage) : methodNotAllowed('GET');

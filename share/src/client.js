@@ -9,7 +9,8 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 var LIMIT = 30, PENALTY = 3, MIN_R = 22, MAX_Z = 8;
 var stage = $('stage'), view = $('view'), ring = $('ring'), img = $('img');
 var cam = { x: 0, y: 0, z: 1, base: 1 };
-var running = false, startAt = 0, penalty = 0, raf = 0, result = null;
+var running = false, startAt = 0, penalty = 0, raf = 0, result = null, endTimer = 0, endedAt = 0, shown = false;
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (x) {} }
 
 function track(type) {
   try {
@@ -103,7 +104,8 @@ stage.addEventListener('touchmove', function (e) { e.preventDefault(); }, { pass
 window.addEventListener('resize', function () { if (running) fitView(); });
 
 function tap(e) {
-  if (!running) return;
+  // After the round, a tap skips the reveal (not the tap that ended it).
+  if (!running) { if (result && performance.now() - endedAt > 600) showEnd(); return; }
   var vr = view.getBoundingClientRect();
   var x = ((e.clientX - vr.left) / vr.width) * C.width, y = ((e.clientY - vr.top) / vr.height) * C.height;
   if (x < 0 || y < 0 || x > C.width || y > C.height) return;
@@ -113,9 +115,11 @@ function tap(e) {
   var sr = stage.getBoundingClientRect();
   var m = document.createElement('div');
   m.className = 'miss';
+  m.textContent = '-' + PENALTY;
+  buzz(30);
   m.style.left = (e.clientX - sr.left) + 'px'; m.style.top = (e.clientY - sr.top) + 'px';
   stage.appendChild(m);
-  setTimeout(function () { m.remove(); }, 500);
+  setTimeout(function () { m.remove(); }, 600);
 }
 
 function elapsed() { return (performance.now() - startAt) / 1000 + penalty; }
@@ -124,6 +128,7 @@ function tick() {
   var left = LIMIT - elapsed();
   $('fill').style.width = clamp(left / LIMIT * 100, 0, 100) + '%';
   $('secs').textContent = Math.max(0, Math.ceil(left));
+  $('fill').className = left <= 5 ? 'low' : '';
   if (left <= 0) return finish(false);
   raf = requestAnimationFrame(tick);
 }
@@ -144,16 +149,39 @@ function finish(found) {
   var secs = found ? Math.round(Math.min(LIMIT, elapsed()) * 10) / 10 : LIMIT;
   result = { found: found, seconds: secs };
   track(found ? 'found' : 'timeout');
-  ring.style.display = 'block';
+  endedAt = performance.now();
   if (!found) { $('fill').style.width = '0%'; $('secs').textContent = '0'; }
-  setTimeout(showEnd, found ? 900 : 1500);
+  // The find moment: glide to the creature, lock the ring on, say so.
+  var r = stage.getBoundingClientRect();
+  cam.z = clamp(Math.min(r.width, r.height) / (C.radius * 8) / cam.base, 1, MAX_Z);
+  cam.x = r.width / 2 - C.x * k(); cam.y = r.height / 2 - C.y * k();
+  view.className = 'anim';
+  applyCam();
+  ring.className = 'on';
+  var fl = $('flash');
+  fl.textContent = found ? S.foundFlash + ' ' + secs.toFixed(1) + ' s' : S.timeUp;
+  fl.className = found ? '' : 'bad';
+  fl.hidden = false;
+  buzz(found ? [40, 60, 120] : 200);
+  endTimer = setTimeout(showEnd, found ? 1900 : 2400);
 }
 function showEnd() {
+  if (shown) return;
+  shown = true; clearTimeout(endTimer);
   show('end');
   $('endTitle').textContent = result.found ? f(S.foundIn, { s: result.seconds.toFixed(1) }) : S.timeUp;
+  var cmp = $('cmp');
   if (C.senderSeconds !== null && C.senderSeconds !== undefined) {
-    $('cmp').textContent = f(S.senderTime, { name: C.senderName || S.friend, s: Number(C.senderSeconds).toFixed(1) });
-  } else $('cmp').hidden = true;
+    var line = f(S.senderTime, { name: C.senderName || S.friend, s: Number(C.senderSeconds).toFixed(1) });
+    if (result.found) {
+      var won = result.seconds <= C.senderSeconds;
+      line = (won ? S.win : S.lose) + ' ' + line;
+      if (won) cmp.className = 'win';
+    }
+    cmp.textContent = line;
+  } else cmp.hidden = true;
+  // Keep the reveal picture small enough that the buttons stay on the first screen.
+  $('thumb').style.width = 'min(100%, ' + (34 * C.width / C.height).toFixed(1) + 'vh)';
   var total = (C.played || 0) + 1;
   if (result.found && total > 1) {
     var place = 1 + (C.times || []).filter(function (s) { return s < result.seconds; }).length;
@@ -172,7 +200,18 @@ function post(path, body) {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
   });
 }
-$('storeBtn').addEventListener('click', function () { track('store'); });
+if ($('storeBtn')) $('storeBtn').addEventListener('click', function () { track('store'); });
+// Pass the hunt on. Only the link is shared, so "Copy" in the share sheet gives a link that opens.
+var passNote = $('passNote');
+$('passBtn').addEventListener('click', function () {
+  var url = location.origin + '/c/' + C.id;
+  function say(t) { passNote.textContent = t; passNote.hidden = false; }
+  track('pass');
+  if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function () { say(S.copied); }, function () { say(url); });
+  } else say(url);
+});
 var sendBtn = $('sendBtn'), sendNote = $('sendNote');
 sendBtn.addEventListener('click', function () {
   if (!result || sendBtn.disabled) return;

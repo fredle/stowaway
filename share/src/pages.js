@@ -1,7 +1,7 @@
 // Server-rendered HTML. Every interpolated value goes through esc().
 import { strings, t, speciesName } from './i18n.js';
 import { CLIENT } from './client.js';
-import { APP_STORE_URL, APP_ID, ORIGIN } from './util.js';
+import { APP_STORE_URL, PLAY_STORE_URL, APP_ID, ORIGIN } from './util.js';
 
 export function esc(v) {
   return String(v ?? '').replace(/[&<>"'`]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[c]);
@@ -70,16 +70,29 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--panel);borde
 #view img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 #ring,#thumbRing{position:absolute;border-radius:50%;border:4px solid var(--acc);box-shadow:0 0 0 2px rgba(0,0,0,.5);pointer-events:none}
 #ring{display:none}
-.miss{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #ff5a4d;pointer-events:none;animation:miss .5s ease-out forwards}
+#ring.on{display:block;animation:lock .6s cubic-bezier(.2,.8,.2,1) .35s backwards}
+@keyframes lock{from{transform:scale(2.6);opacity:0}}
+#view.anim{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#fill.low{background:#ff5a4d}
+#flash{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:var(--acc);color:#1b1608;font-weight:800;font-size:1.5rem;padding:10px 22px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+#flash.bad{background:#ff5a4d;color:#fff}
+@keyframes pop{from{transform:translateX(-50%) scale(.4);opacity:0}}
+.miss{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #ff5a4d;color:#ff5a4d;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:miss .6s ease-out forwards}
 @keyframes miss{to{transform:scale(1.8);opacity:0}}
 .thumb{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#0c0d10}
+.dare{color:var(--fg);font-weight:700}
+#cmp.win{color:var(--acc);font-weight:700;font-size:1.15rem}
+.lbl{font-size:.9rem;margin-bottom:-8px}
+@media (prefers-reduced-motion:reduce){#view.anim{transition:none}#ring.on,#flash,.miss{animation:none}}
 .thumb img{display:block;width:100%;height:auto}
 #thumbRing{border-width:3px}
 .rank{color:var(--acc);font-weight:700}
 #reportBox{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
 `;
 
-function layout({ lang, title, head = '', body, nonce, script = '' }) {
+const BANNER = `<meta name="apple-itunes-app" content="app-id=${APP_ID}">`;
+
+function layout({ lang, title, head = BANNER, body, nonce, script = '' }) {
   return `<!doctype html>
 <html lang="${esc(lang)}">
 <head>
@@ -100,68 +113,83 @@ ${script}
 </html>`;
 }
 
-function storeBtn(lang, big = true) {
-  return `<a class="btn primary${big ? ' big' : ''}" href="${esc(APP_STORE_URL)}">${esc(t(lang, 'cta'))}</a>`;
+/** Where this device gets the app: App Store, Google Play once it is there, or '' (Android before the Play release). */
+export function storeUrl(platform) {
+  return platform === 'android' ? PLAY_STORE_URL : APP_STORE_URL;
+}
+function storeBtn(lang, big = true, platform = 'other') {
+  const url = storeUrl(platform);
+  if (!url) return `<p>${esc(t(lang, 'androidSoon'))}</p>`;
+  return `<a class="btn primary${big ? ' big' : ''}" href="${esc(url)}">${esc(t(lang, 'cta'))}</a>`;
 }
 function footer(lang) {
   return `<div class="foot"><a href="/privacy">${esc(t(lang, 'privacy'))}</a><a href="mailto:support@highbough.org">support@highbough.org</a></div>`;
 }
 
-export function landingPage(lang, nonce) {
+export function landingPage(lang, nonce, platform) {
   const body = `<main>
 <div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(t(lang, 'landingTagline'))}</h1>
 <p>${esc(t(lang, 'landingText'))}</p>
-${storeBtn(lang)}
+${storeBtn(lang, true, platform)}
 ${footer(lang)}
 </main>`;
   return layout({ lang, title: t(lang, 'appName'), nonce, body });
 }
 
-export function messagePage(lang, nonce, titleKey, textKey) {
+export function messagePage(lang, nonce, titleKey, textKey, platform) {
   const body = `<main>
 <div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(t(lang, titleKey))}</h1>
 <p>${esc(t(lang, textKey))}</p>
-${storeBtn(lang)}
+${storeBtn(lang, true, platform)}
 ${footer(lang)}
 </main>`;
   return layout({ lang, title: `${t(lang, titleKey)} - ${t(lang, 'appName')}`, nonce, body });
 }
-export const expiredPage = (lang, nonce) => messagePage(lang, nonce, 'expiredTitle', 'expiredText');
-export const notFoundPage = (lang, nonce) => messagePage(lang, nonce, 'notFoundTitle', 'notFoundText');
+export const expiredPage = (lang, nonce, platform) => messagePage(lang, nonce, 'expiredTitle', 'expiredText', platform);
+export const notFoundPage = (lang, nonce, platform) => messagePage(lang, nonce, 'notFoundTitle', 'notFoundText', platform);
 
-export function privacyPage(lang, nonce) {
+export function privacyPage(lang, nonce, platform) {
   const paras = [1, 2, 3, 4, 7, 5, 6].map((i) => `<p>${esc(t(lang, 'priv' + i))}</p>`).join('\n');
   const body = `<main class="doc">
 <div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(t(lang, 'privTitle'))}</h1>
 ${paras}
-${storeBtn(lang, false)}
+${storeBtn(lang, false, platform)}
 </main>`;
   return layout({ lang, title: `${t(lang, 'privTitle')} - ${t(lang, 'appName')}`, nonce, body });
 }
 
-export function challengePage(lang, meta, id, nonce) {
+export function challengePage(lang, meta, id, nonce, platform = 'other') {
   const sp = speciesName(lang, meta.species);
   const title = t(lang, 'challengeTitle', { species: sp });
   const intro = meta.senderName
     ? t(lang, 'fromSender', { name: meta.senderName, species: sp })
     : t(lang, 'fromFriend', { species: sp });
+  const hasTime = Number.isFinite(meta.senderSeconds);
+  // "Sam found it in 6.1 s. Can you beat that?": the dare on the first screen and in the link preview.
+  const dare = hasTime
+    ? `${t(lang, 'senderTime', { name: meta.senderName || t(lang, 'friend'), s: meta.senderSeconds.toFixed(1) })} ${t(lang, 'beatThat')}`
+    : '';
+  const desc = dare ? `${intro} ${dare}` : `${intro} ${t(lang, 'rules')}`;
+  const store = storeUrl(platform);
   const pageUrl = `${ORIGIN}/c/${id}`;
   const teaser = `${pageUrl}/teaser.jpg`;
   const head = `<meta name="apple-itunes-app" content="app-id=${APP_ID}, app-argument=${esc(pageUrl)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(t(lang, 'appName'))}">
 <meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(intro)}">
+<meta name="description" content="${esc(desc)}">
+<meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(pageUrl)}">
 <meta property="og:image" content="${esc(teaser)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
-<meta name="twitter:description" content="${esc(intro)}">
+<meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(teaser)}">`;
   const imgUrl = `/c/${id}/image.jpg`;
   // Found times so far (no names), for the "place 2 of 5" line.
@@ -179,29 +207,36 @@ export function challengePage(lang, meta, id, nonce) {
     s: {
       start: S.start, errorMsg: S.errorMsg, foundIn: S.foundIn, timeUp: S.timeUp, senderTime: S.senderTime,
       friend: S.friend, sent: S.sent, reportDone: S.reportDone, rank: S.rank,
+      win: S.win, lose: S.lose, foundFlash: S.foundFlash, copied: S.copied,
     },
   };
   const body = `
 <section id="intro"><main>
 <div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1>${esc(title)}</h1>
-<p>${esc(intro)}</p>
+<p>${esc(intro)}</p>${dare ? `
+<p class="dare">${esc(dare)}</p>` : ''}
 <p>${esc(t(lang, 'rules'))}</p>
 <button class="primary btn big" id="start" disabled>${esc(t(lang, 'loading'))}</button>
 ${footer(lang)}
 </main></section>
 <section id="game" hidden>
 <div id="bar"><div id="timer"><i id="fill"></i></div><span id="secs">30</span></div>
-<div id="stage"><div id="view"><img id="img" src="${esc(imgUrl)}" width="${meta.width}" height="${meta.height}" alt="" draggable="false"><div id="ring"></div></div></div>
+<div id="stage"><div id="view"><img id="img" src="${esc(imgUrl)}" width="${meta.width}" height="${meta.height}" alt="" draggable="false"><div id="ring"></div></div><div id="flash" hidden></div></div>
 </section>
 <section id="end" hidden><main>
 <div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
 <h1 id="endTitle"></h1>
 <p id="cmp"></p>
 <p id="rank" class="rank" hidden></p>
-<p>${esc(t(lang, 'backText'))}</p>
-<a class="btn primary big" id="storeBtn" href="${esc(APP_STORE_URL)}">${esc(back)}</a>
-<div class="thumb"><img src="${esc(imgUrl)}" alt=""><div id="thumbRing"></div></div>
+<div class="thumb" id="thumb"><img src="${esc(imgUrl)}" alt=""><div id="thumbRing"></div></div>
+${store
+    ? `<p>${esc(t(lang, 'backText'))}</p>
+<a class="btn primary big" id="storeBtn" href="${esc(store)}">${esc(back)}</a>`
+    : `<p>${esc(t(lang, 'androidSoon'))}</p>`}
+<button class="btn big${store ? '' : ' primary'}" id="passBtn">${esc(t(lang, 'passOn'))}</button>
+<div class="note" id="passNote" hidden></div>
+<p class="lbl">${esc(t(lang, 'tellSender'))}</p>
 <div class="row"><input id="nameIn" maxlength="24" autocomplete="given-name" placeholder="${esc(t(lang, 'nameLabel'))}" aria-label="${esc(t(lang, 'nameLabel'))}"><button id="sendBtn">${esc(t(lang, 'send'))}</button></div>
 <div class="note" id="sendNote"></div>
 <div class="foot"><a href="#" id="reportLink">${esc(t(lang, 'report'))}</a><a href="/privacy">${esc(t(lang, 'privacy'))}</a></div>

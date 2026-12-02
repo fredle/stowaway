@@ -227,7 +227,7 @@ test('events: counted per challenge and per day, shown to the owner, removed on 
   assert.equal((await call(env, `/api/challenges/${c.id}/event`)).status, 405);
 
   const own = await (await call(env, `/api/challenges/${c.id}/results`, { headers: auth(c.ownerToken) })).json();
-  assert.deepEqual(own.stats, { open: 2, start: 1, found: 1, timeout: 0, store: 1 });
+  assert.deepEqual(own.stats, { open: 2, start: 1, found: 1, timeout: 0, store: 1, pass: 0 });
 
   const dayKey = [...env.SHARES.m.keys()].find((k) => k.startsWith('stats/'));
   const day = JSON.parse(new TextDecoder().decode(env.SHARES.m.get(dayKey)));
@@ -258,4 +258,51 @@ test('page: hide-one-back button, place data without names', async () => {
   assert.match(html, /id="storeBtn"[^>]*>Hide one for Freddie</);
   assert.match(html, /"times":\[4\.8,6\.2\],"played":3/);
   assert.ok(!html.includes('Emma'));
+});
+
+test('links: the plain /c/ID form is served, damaged and /photo forms redirect to it', async () => {
+  const env = newEnv();
+  const c = await (await create(env, form())).json();
+  const page = await call(env, `/c/${c.id}`);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /id="start"/);
+
+  const text = encodeURIComponent('I hid Plum in one of my photos. Can you find it in 30 seconds? ');
+  const damaged = [
+    `/photo/${c.id}`, `/photo/c/${c.id}`, `/photos/${c.id}/`,
+    `/c/${c.id}/`, `/c/${c.id}.`, `/c/${c.id})`,
+    `/c/${c.id}%20${text}`, `/c/${c.id}%0A${text}`,
+    `/${text}https://hunt.highbough.org/c/${c.id}`,
+    `/${text}https%3A%2F%2Fhunt.highbough.org%2Fc%2F${c.id}`,
+  ];
+  for (const p of damaged) {
+    const r = await call(env, p, { redirect: 'manual' });
+    assert.equal(r.status, 302, p);
+    assert.equal(r.headers.get('location'), `/c/${c.id}`, p);
+  }
+  // the JPEGs and the API are untouched, and non-links still 404
+  assert.equal((await call(env, `/c/${c.id}/teaser.jpg`)).status, 200);
+  assert.equal((await call(env, `/api/challenges/${c.id}/nope`)).status, 404);
+  assert.equal((await call(env, '/photo/short')).status, 404);
+  assert.equal((await call(env, '/c/abcdefghi')).status, 404);
+  assert.equal((await call(env, `/photo/${c.id}`, { method: 'POST' })).status, 404);
+});
+
+test('page: store button matches the device', async () => {
+  const env = newEnv();
+  const c = await (await create(env, form())).json();
+  const get = async (ua, path = `/c/${c.id}`) => (await call(env, path, { headers: { 'Accept-Language': 'en', 'User-Agent': ua } })).text();
+  const ios = await get('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1');
+  assert.ok(ios.includes('id="storeBtn" href="https://apps.apple.com/app/id6841965560"'));
+  assert.match(ios, /id="passBtn"/);
+  // Android is not on Google Play yet: no App Store button, an honest note, and passing the hunt on is the main button
+  const android = await get('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36');
+  assert.ok(!android.includes('apps.apple.com'));
+  assert.ok(!android.includes('id="storeBtn"'));
+  assert.match(android, /Android is on its way/);
+  assert.match(android, /class="btn big primary" id="passBtn"/);
+  assert.ok(!(await get('Android', '/')).includes('apps.apple.com'));
+  // the dare with the sender's time is on the first screen and in the link preview
+  assert.ok(ios.includes('<p class="dare">Freddie found it in 6.2 s. Can you beat that?</p>'));
+  assert.ok(ios.includes('<meta property="og:description" content="Freddie hid Plum in a photo. Freddie found it in 6.2 s. Can you beat that?">'));
 });

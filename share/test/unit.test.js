@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   generateId, generateToken, sha256Hex, safeEqual, validateMeta, validateResult, validateReport,
-  isExpired, expiresAtFrom, isJpeg, cleanName, ID_RE, LANGS,
+  isExpired, expiresAtFrom, isJpeg, cleanName, ID_RE, LANGS, rescueId, platformOf,
 } from '../src/util.js';
 import { pickLang, normalizeTag, strings, TRANSLATED, EN_KEYS, SPECIES_NAMES } from '../src/i18n.js';
 import { esc, challengePage, landingPage, privacyPage, expiredPage, notFoundPage, safeJson, htmlHeaders } from '../src/pages.js';
@@ -165,5 +165,24 @@ test('other pages render in every language', () => {
       assert.ok(html.includes(`<html lang="${l}">`));
       assert.ok(html.includes('https://apps.apple.com/app/id6841965560'));
     }
+  }
+});
+
+test('rescueId and platformOf', () => {
+  assert.equal(rescueId('/photo/AbCd1234'), 'AbCd1234');
+  assert.equal(rescueId('/x%20https://hunt.highbough.org/c/AbCd1234,'), 'AbCd1234');
+  assert.equal(rescueId('/c/AbCd12345'), null);
+  assert.equal(rescueId('/privacy'), null);
+  assert.equal(rescueId('/%E0%A4%A'), null);
+  assert.equal(platformOf('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)'), 'ios');
+  assert.equal(platformOf('Mozilla/5.0 (Linux; Android 14)'), 'android');
+  assert.equal(platformOf(null), 'other');
+});
+
+test('client script parses and every page has the Smart App Banner', async () => {
+  const { CLIENT } = await import('../src/client.js');
+  assert.doesNotThrow(() => new Function(CLIENT));
+  for (const fn of [landingPage, privacyPage, expiredPage, notFoundPage]) {
+    assert.ok(fn('en', 'n').includes('<meta name="apple-itunes-app" content="app-id=6841965560">'));
   }
 });

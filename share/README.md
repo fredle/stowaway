@@ -15,6 +15,7 @@ Cloudflare Worker (plain ES modules, no runtime dependencies) for challenge link
 | `DELETE /api/challenges/<id>` | owner deletes | 204, 401, 404 |
 | `POST /api/challenges/<id>/report` | report, hides the challenge at once | 204, 400, 404, 410 |
 | `GET /c/<id>` | web player (14 languages, Smart App Banner, Open Graph) | 200, 404, 410 |
+| `GET` damaged links: `/c/<id>` with text or punctuation stuck to it, share text in front of the link, `/photo/<id>` | redirect to `/c/<id>` | 302 |
 | `GET /c/<id>/image.jpg`, `/c/<id>/teaser.jpg` | stored JPEGs | 200, 404, 410 |
 | `GET /.well-known/apple-app-site-association` | Universal Links | 200 |
 | `GET /`, `GET /privacy` | landing page, privacy policy | 200 |

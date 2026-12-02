@@ -1,12 +1,45 @@
 import SwiftUI
 import UIKit
 
+/// The message that goes with a challenge link. It is left out of "Copy" (and
+/// AirDrop and Reading List), so the clipboard holds the link alone. With the
+/// text and the link both on the clipboard, pasting into a browser gave the
+/// message glued to the link ("...photos. https://..."), which opens nothing.
+final class ShareMessageSource: NSObject, UIActivityItemSource {
+    private let text: String
+
+    init(text: String) {
+        self.text = text
+        super.init()
+    }
+
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+        text
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        switch activityType {
+        case .some(.copyToPasteboard), .some(.airDrop), .some(.addToReadingList):
+            return nil
+        default:
+            return text
+        }
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                subjectForActivityType activityType: UIActivity.ActivityType?) -> String {
+        text
+    }
+}
+
 /// Presents the system share sheet from the top-most view controller.
 @MainActor
 enum ShareActivity {
     static func present(text: String, urlString: String) {
-        var items: [Any] = [text]
-        if let url = URL(string: urlString) { items.append(url) }
+        // Without a valid link there is nothing to share.
+        guard let url = URL(string: urlString) else { return }
+        let items: [Any] = [ShareMessageSource(text: text), url]
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
         let window = scene?.windows.first(where: { $0.isKeyWindow }) ?? scene?.windows.first

@@ -3,19 +3,44 @@
 export const ORIGIN = 'https://hunt.highbough.org';
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6841965560';
 export const APP_ID = '6841965560';
+/** Google Play listing. Empty until the Android app is published; Android visitors then see no store button. */
+export const PLAY_STORE_URL = '';
 export const SPECIES = ['moss', 'ember', 'plum', 'dusk', 'biscuit'];
 export const MAX_IMAGE = 2 * 1024 * 1024;
 export const MAX_TEASER = 600 * 1024;
 export const MAX_META = 2048;
 export const MAX_JSON_BODY = 2048;
 export const MAX_RESULTS = 100;
-export const EVENT_TYPES = ['open', 'start', 'found', 'timeout', 'store'];
+export const EVENT_TYPES = ['open', 'start', 'found', 'timeout', 'store', 'pass'];
 export const CREATES_PER_DAY = 30;
 export const EXPIRY_DAYS = 30;
 export const MAX_DIM = 4096;
 
 const ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 export const ID_RE = /^[A-Za-z0-9]{8}$/;
+
+/** 'ios', 'android' or 'other' from a User-Agent header (picks the store button). */
+export function platformOf(ua) {
+  const s = String(ua || '');
+  if (/android/i.test(s)) return 'android';
+  if (/iphone|ipad|ipod/i.test(s)) return 'ios';
+  return 'other';
+}
+
+/**
+ * The challenge id in a link that arrived damaged: the share text pasted in
+ * front of or behind the link ("...photos. https://hunt.highbough.org/c/ID"),
+ * punctuation or a slash stuck to the end, or a /photo/ID style path.
+ * Returns the id or null. Exact /c/ID links never reach this.
+ */
+export function rescueId(path) {
+  let p = String(path || '');
+  try { p = decodeURIComponent(p); } catch { /* keep the raw path */ }
+  const all = [...p.matchAll(/(?:^|\/)c\/([A-Za-z0-9]{8})(?![A-Za-z0-9])/g)];
+  if (all.length) return all[all.length - 1][1];
+  const m = /^\/(?:photos?|hunt|p)\/([A-Za-z0-9]{8})\/?$/.exec(p);
+  return m ? m[1] : null;
+}
 
 /** 8 chars [A-Za-z0-9] with rejection sampling (248 = 62 * 4). */
 export function generateId() {
