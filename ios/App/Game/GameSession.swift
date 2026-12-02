@@ -296,3 +296,67 @@ enum GamePhase: Equatable {
         if timeLeft <= 0 { timeOut() }
     }
 }
+
+#if DEBUG
+extension GameSession {
+    /// Store-screenshot staging (launch argument `-demo`): puts the session into
+    /// the state of one screen, with no photo library and no timer running.
+    func debugStage(_ screen: String, rounds: [PreparedRound]) {
+        generation += 1
+        cancelTasks()
+        resetState()
+        guard let first = rounds.first else { return }
+        let species = Species.all
+        roundCount = GameRules.photosPerGame
+        switch screen {
+        case "hunt":
+            round = first
+            roundIndex = 2
+            score = 540
+            timeLeft = 20
+            phase = .playing
+        case "hint":
+            round = first
+            roundIndex = 4
+            score = 1020
+            timeLeft = 14
+            hintUsed = true
+            let r = GameRules.hintRadiusFraction * Double(first.pixelWidth)
+            hintCentre = CGPoint(x: min(max(first.target.x + 0.35 * r, 0), Double(first.pixelWidth)),
+                                 y: min(max(first.target.y - 0.4 * r, 0), Double(first.pixelHeight)))
+            phase = .playing
+        case "found":
+            round = first
+            roundIndex = 3
+            results = [
+                RoundResult(found: true, seconds: 6.8, points: 340, species: species[0]),
+                RoundResult(found: true, seconds: 9.1, points: 310, species: species[1]),
+                RoundResult(found: true, seconds: 5.3, points: 360, species: species[3]),
+                RoundResult(found: true, seconds: 4.2, points: 370, species: first.target.species),
+            ]
+            score = 1380
+            lastPoints = 370
+            timeLeft = 25.8
+            phase = .roundOver(found: true)
+        case "summary":
+            let found = [true, true, false, true, true, false, true, true]
+            let times = [6.8, 9.1, 30, 5.3, 12.4, 30, 4.2, 8.0]
+            var list: [RoundResult] = []
+            var built: [PreparedRound] = []
+            for i in 0..<8 {
+                let r = rounds[i % rounds.count]
+                built.append(r)
+                let pts = found[i] ? GameRules.basePoints + GameRules.pointsPerSecondLeft * Int(30 - times[i]) : 0
+                list.append(RoundResult(found: found[i], seconds: times[i], points: pts, species: r.target.species))
+            }
+            results = list
+            finishedRounds = built
+            score = list.reduce(0) { $0 + $1.points }
+            roundIndex = 7
+            phase = .finished
+        default:
+            break
+        }
+    }
+}
+#endif

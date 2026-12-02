@@ -74,3 +74,15 @@ import Foundation
         defaults.set(found, forKey: foundKey)
     }
 }
+
+#if DEBUG
+extension GameStore {
+    /// Store-screenshot staging: sets the shown stats without touching UserDefaults.
+    func debugSet(best: Int, games: Int, streak: Int, found: [String: Int]) {
+        bestScore = best
+        gamesPlayed = games
+        streakDays = streak
+        self.found = found
+    }
+}
+#endif

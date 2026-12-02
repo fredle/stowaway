@@ -5,6 +5,9 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var coordinator: ShareCoordinator
+    #if DEBUG
+    @EnvironmentObject private var store: GameStore
+    #endif
 
     var body: some View {
         ZStack {
@@ -12,6 +15,8 @@ struct ContentView: View {
             #if DEBUG
             if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-stowawayImg"), at + 1 < ProcessInfo.processInfo.arguments.count, case let paths = ProcessInfo.processInfo.arguments[at + 1] {
                 DebugHidingView(paths: paths.split(separator: ",").map(String.init))
+            } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-demo"), at + 1 < ProcessInfo.processInfo.arguments.count, ProcessInfo.processInfo.arguments[at + 1] == "collection" {
+                NavigationStack { CollectionGridView() }
             } else {
                 screen
             }
@@ -64,6 +69,27 @@ struct ContentView: View {
         .task {
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-autoplay") { await session.start() }
+            // Store screenshots: `-demo hunt|hint|found|summary|collection -demoPhotos a.jpg,b.jpg,...`
+            if let at = args.firstIndex(of: "-demo"), at + 1 < args.count {
+                let screen = args[at + 1]
+                if screen == "collection" {
+                    store.debugSet(best: 1380, games: 7, streak: 3, found: ["moss": 4, "ember": 2, "plum": 1])
+                } else if let p = args.firstIndex(of: "-demoPhotos"), p + 1 < args.count {
+                    let photos = args[p + 1].split(separator: ",").compactMap { UIImage(contentsOfFile: String($0)) }
+                    var rounds: [PreparedRound] = []
+                    let wanted = screen == "summary" ? 8 : 1
+                    var attempts = 0
+                    while rounds.count < wanted && attempts < 40, !photos.isEmpty {
+                        let photo = photos[(screen == "summary" ? attempts : 0) % photos.count]
+                        attempts += 1
+                        guard let r = await RoundBuilder.build(from: photo) else { continue }
+                        if screen == "found" && r.target.species.id != "plum" && attempts < 25 { continue }
+                        rounds.append(r)
+                    }
+                    store.debugSet(best: 1380, games: 7, streak: 3, found: ["moss": 4, "ember": 2, "plum": 1])
+                    session.debugStage(screen, rounds: rounds)
+                }
+            }
             // `-openLink <url>` opens a challenge link as if it was tapped.
             if let at = args.firstIndex(of: "-openLink"), at + 1 < args.count, let url = URL(string: args[at + 1]) {
                 coordinator.handle(url)

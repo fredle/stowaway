@@ -98,7 +98,7 @@ function storeBtn(lang, big = true) {
   return `<a class="btn primary${big ? ' big' : ''}" href="${esc(APP_STORE_URL)}">${esc(t(lang, 'cta'))}</a>`;
 }
 function footer(lang) {
-  return `<div class="foot"><a href="/privacy">${esc(t(lang, 'privacy'))}</a></div>`;
+  return `<div class="foot"><a href="/privacy">${esc(t(lang, 'privacy'))}</a><a href="mailto:support@highbough.org">support@highbough.org</a></div>`;
 }
 
 export function landingPage(lang, nonce) {
