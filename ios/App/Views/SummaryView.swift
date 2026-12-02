@@ -5,6 +5,7 @@ import UIKit
 struct SummaryView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var store: GameStore
+    @EnvironmentObject private var purchases: Store
 
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 64
     @State private var crops: [CropItem] = []
@@ -91,7 +92,13 @@ struct SummaryView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 Button {
-                    Task { await session.start(theme: session.theme) }
+                    Task {
+                        if let theme = session.theme {
+                            await purchases.play(theme, isDailyHunt: false, in: session)
+                        } else {
+                            await session.start()
+                        }
+                    }
                 } label: {
                     Text("summary.playAgain")
                 }
@@ -129,6 +136,13 @@ struct SummaryView: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(item.result.found ? Theme.accent : Theme.border, lineWidth: item.result.found ? 2 : 1)
             )
+            if let year = session.photoYear(for: item.round) {
+                Text(verbatim: year)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HStack(spacing: 6) {
                 Text(LocalizedStringKey(item.result.species.nameKey))
                     .font(.subheadline.weight(.semibold))

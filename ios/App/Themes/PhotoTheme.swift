@@ -12,7 +12,6 @@ enum PhotoTheme: String, CaseIterable, Identifiable, Sendable {
     case favourites, portraits, onThisDay, lastYear
 
     enum Kind { case label, metadata }
-    enum Tier { case free, pro }
 
     var id: String { rawValue }
 
@@ -20,13 +19,6 @@ enum PhotoTheme: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .pets, .beach, .food, .nature, .snow, .city, .sunsets: return .label
         case .favourites, .portraits, .onThisDay, .lastYear: return .metadata
-        }
-    }
-
-    var tier: Tier {
-        switch self {
-        case .pets, .beach, .food, .nature, .favourites, .onThisDay: return .free
-        case .snow, .city, .sunsets, .portraits, .lastYear: return .pro
         }
     }
 
@@ -145,20 +137,12 @@ enum ThemeLabels {
     }
 }
 
-/// The single gate every themed Play goes through. Everything is unlocked for
-/// now; a later purchase check only has to change this function.
-enum ThemeAccess {
-    static func isUnlocked(_ theme: PhotoTheme) -> Bool {
-        true
-    }
-}
-
 /// One featured theme per calendar day, picked once and stored with the date.
 enum DailyTheme {
     private static let dayKey = "stowaway.dailyThemeDay"
     private static let idKey = "stowaway.dailyThemeID"
 
-    private static func dayNumber(_ date: Date) -> Int {
+    static func dayNumber(_ date: Date) -> Int {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return (c.year ?? 0) * 10000 + (c.month ?? 0) * 100 + (c.day ?? 0)
     }

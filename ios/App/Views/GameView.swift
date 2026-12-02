@@ -13,7 +13,7 @@ struct GameView: View {
         VStack(spacing: 0) {
             topBar
             if let theme = session.theme {
-                Label(theme.localizedName, systemImage: theme.symbol)
+                Label(themeTitle(theme), systemImage: theme.symbol)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.secondary)
                     .padding(.bottom, 6)
@@ -35,6 +35,12 @@ struct GameView: View {
                 Haptics.timeOut()
             }
         }
+    }
+
+    /// Theme name, plus the year the photo was taken in an On this day game.
+    private func themeTitle(_ theme: PhotoTheme) -> String {
+        guard let round = session.round, let year = session.photoYear(for: round) else { return theme.localizedName }
+        return "\(theme.localizedName) · \(year)"
     }
 
     // MARK: Top bar

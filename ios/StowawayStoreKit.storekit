@@ -1,0 +1,30 @@
+{
+  "identifier" : "5C1E7A42",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : true,
+      "internalID" : "6738401201",
+      "localizations" : [
+        {
+          "description" : "Play every themed hunt as often as you like, forever.",
+          "displayName" : "Stowaway Themes",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "org.highbough.stowaway.themes",
+      "referenceName" : "Themes Unlock",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "en_GB",
+    "_storefront" : "GBR"
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

@@ -4,10 +4,14 @@ import SwiftUI
 @MainActor
 struct ThemesView: View {
     @EnvironmentObject private var themes: ThemeModel
+    @EnvironmentObject private var store: Store
 
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                if !store.isUnlocked {
+                    unlockBanner
+                }
                 if themes.scanning && themes.scanned < themes.total {
                     VStack(spacing: 6) {
                         ProgressView(value: Double(themes.scanned), total: Double(max(themes.total, 1)))
@@ -24,6 +28,9 @@ struct ThemesView: View {
                         ThemeCardView(theme: theme)
                     }
                 }
+                if !store.isUnlocked {
+                    RestoreButton()
+                }
             }
             .padding(Theme.padding)
             .frame(maxWidth: 640)
@@ -34,22 +41,52 @@ struct ThemesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await themes.refreshMetadataCounts() }
     }
+
+    /// Free games left (or none), and the way into the paywall.
+    private var unlockBanner: some View {
+        VStack(spacing: 10) {
+            if store.freeThemedGamesLeft > 0 {
+                Text(Theme.format("themes.freeLeft", store.freeThemedGamesLeft))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.accent)
+            }
+            Button {
+                store.paywallRequest = Store.PaywallRequest(theme: nil, isDailyHunt: false)
+            } label: {
+                Label("paywall.title", systemImage: "lock.open.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(Theme.SecondaryButtonStyle())
+        }
+    }
 }
 
 @MainActor
 struct ThemeCardView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var themes: ThemeModel
+    @EnvironmentObject private var store: Store
     @ScaledMetric(relativeTo: .caption) private var descriptionHeight: CGFloat = 32
     let theme: PhotoTheme
 
     var body: some View {
         let state = themes.state(theme)
+        let locked = ThemeAccess.access(for: theme, isDailyHunt: false) == .locked
         VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: theme.symbol)
-                .font(.title2)
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
+            HStack(alignment: .top) {
+                Image(systemName: theme.symbol)
+                    .font(.title2)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                if locked {
+                    Image(systemName: "lock.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondary)
+                        .accessibilityLabel(Text("themes.locked"))
+                }
+            }
             Text(LocalizedStringKey(theme.nameKey))
                 .font(.headline)
                 .foregroundStyle(Theme.text)
@@ -76,7 +113,7 @@ struct ThemeCardView: View {
                     .foregroundStyle(Theme.secondary)
             }
             Button {
-                Task { await session.start(theme: theme) }
+                Task { await store.play(theme, isDailyHunt: false, in: session) }
             } label: {
                 Text("home.play")
             }
@@ -95,6 +132,7 @@ struct ThemeCardView: View {
 @MainActor
 struct TodayHuntCard: View {
     @EnvironmentObject private var session: GameSession
+    @EnvironmentObject private var store: Store
     let theme: PhotoTheme
 
     var body: some View {
@@ -113,11 +151,22 @@ struct TodayHuntCard: View {
                     Text(LocalizedStringKey(theme.descriptionKey))
                         .font(.caption)
                         .foregroundStyle(Theme.secondary)
+                    if let badge = badgeText {
+                        Text(badge)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                    }
                 }
                 Spacer(minLength: 0)
+                if locked {
+                    Image(systemName: "lock.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondary)
+                        .accessibilityLabel(Text("themes.locked"))
+                }
             }
             Button {
-                Task { await session.start(theme: theme) }
+                Task { await store.play(theme, isDailyHunt: true, in: session) }
             } label: {
                 Text("home.play")
             }
@@ -125,5 +174,17 @@ struct TodayHuntCard: View {
         }
         .padding(14)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var locked: Bool {
+        ThemeAccess.access(for: theme, isDailyHunt: true) == .locked
+    }
+
+    /// "Free today" while the daily game is unplayed, else the free games left.
+    private var badgeText: String? {
+        guard !store.isUnlocked else { return nil }
+        if store.dailyHuntAvailable { return Theme.loc("themes.freeToday") }
+        if store.freeThemedGamesLeft > 0 { return Theme.format("themes.freeLeft", store.freeThemedGamesLeft) }
+        return nil
     }
 }

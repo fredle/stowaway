@@ -40,6 +40,10 @@ enum GamePhase: Equatable {
     private var cursor = 0
     private var roundsBuilt = 0
     private var hintUsed = false
+    /// The current themed game came from the Today's hunt card.
+    private var isDailyHunt = false
+    /// When each built round's photo was taken (for the On this day year).
+    private var roundDates: [UUID: Date] = [:]
     private var pendingTask: Task<PreparedRound?, Never>?
     private var timerTask: Task<Void, Never>?
     private var lastTick: TimeInterval = 0
@@ -67,17 +71,18 @@ enum GamePhase: Equatable {
     }
 
     /// A game from one theme's photos (nil = mixed). Themed Plays are gated
-    /// by `ThemeAccess`.
-    func start(theme: PhotoTheme?) async {
+    /// by `ThemeAccess`; one free game is used up when round 1 is shown.
+    func start(theme: PhotoTheme?, isDailyHunt: Bool = false) async {
         generation += 1
         let gen = generation
         cancelTasks()
         resetState()
-        if let theme, !ThemeAccess.isUnlocked(theme) {
+        if let theme, ThemeAccess.access(for: theme, isDailyHunt: isDailyHunt) == .locked {
             phase = .idle
             return
         }
         self.theme = theme
+        self.isDailyHunt = isDailyHunt
         phase = .preparing
 
         if library.access == .unknown {
@@ -99,6 +104,12 @@ enum GamePhase: Equatable {
         refs = picked
         roundCount = min(GameRules.photosPerGame, picked.count)
         await advance(gen: gen)
+    }
+
+    /// The year a round's photo was taken, for On this day games only.
+    func photoYear(for round: PreparedRound) -> String? {
+        guard theme == .onThisDay, let date = roundDates[round.id] else { return nil }
+        return date.formatted(.dateTime.year())
     }
 
     @discardableResult
@@ -197,6 +208,8 @@ enum GamePhase: Equatable {
         missCount = 0
         challenge = nil
         theme = nil
+        isDailyHunt = false
+        roundDates = [:]
     }
 
     private func cancelTasks() {
@@ -215,6 +228,7 @@ enum GamePhase: Equatable {
                 guard let image = await self.library.load(ref) else { continue }
                 if Task.isCancelled || self.generation != gen { return nil }
                 if let built = await RoundBuilder.build(from: image) {
+                    if self.generation == gen, let date = ref.creationDate { self.roundDates[built.id] = date }
                     return built
                 }
             }
@@ -251,6 +265,8 @@ enum GamePhase: Equatable {
         hintUsed = false
         phase = .playing
         startTimer(gen: gen)
+        // A themed game counts as used as soon as its first round is shown.
+        if roundsBuilt == 1, theme != nil { ThemeAccess.consume(isDailyHunt: isDailyHunt) }
 
         if roundsBuilt < roundCount {
             pendingTask = makeBuildTask(gen: gen)

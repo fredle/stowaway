@@ -43,24 +43,33 @@ scenes: endless, free, and personal. A working web prototype of the hiding is in
 
 ## Non-goals
 
-- No in-app purchases, ads or accounts in 1.0.
+- No ads or accounts. The only in-app purchase is the themes unlock.
 - No iMessage app extension (the link challenge works in any messenger).
 - No network use apart from challenge sharing and the optional feedback note.
 - No bundled depth model in 1.0 (the code leaves a slot for one, see CONTRACT.md).
 
-## Later: in-app purchases (not in 1.0)
+## In-app purchase: Themes unlock (built)
 
-The owner wants a paywall later, so 1.0 must not close that door:
-
-- No "free", "no purchases" or "forever" promises in the app, listing or site.
-  "No ads, no tracking" is fine.
-- Game limits live in `GameRules`; starting a normal game goes through one
-  `GameSession.start()`, so a daily free-game limit can gate it in one place.
-- Playing a friend's challenge is a separate path and stays free: it is how
-  new players arrive.
-- Likely shape (to decide then): a few free games a day, Pro unlock (StoreKit 2,
-  non-consumable or yearly) for unlimited games, extra creature sets and harder
-  modes. Needs the Paid Apps Agreement in App Store Connect first.
+- One non-consumable, `org.highbough.stowaway.themes`, "Stowaway Themes", price set
+  in App Store Connect (GBP 2.99); the UI shows `product.displayPrice`. Family Sharing on.
+- Free: the normal mixed game (unlimited), friend challenges (unlimited, a separate
+  path that never goes through the gate), 3 themed games in total (any theme) and
+  Today's hunt once per calendar day (it does not use up one of the 3).
+- A themed game counts as used when round 1 is shown. The used-games counter is a
+  Keychain generic-password item (survives reinstall), cached in UserDefaults; the
+  "daily hunt played on <day>" flag is in UserDefaults.
+- `Store` (`ios/App/Purchases/`): StoreKit 2 product, purchase (success, pending,
+  cancelled, failed), `Transaction.updates` from launch, entitlement from
+  `Transaction.currentEntitlements` (verified, not revoked), `restore()` via `AppStore.sync()`.
+- `ThemeAccess.access(for:isDailyHunt:)` is the one gate: purchased -> allowed; Today's
+  hunt unplayed today -> allowedFree; free games left -> allowedFree; else locked.
+  `consume` runs from `GameSession.start(theme:isDailyHunt:)` after round 1.
+- Locked Play opens `PaywallView` (themes list, price button, Restore, pending/failed
+  states); success closes it and starts the game. The Themes screen shows free games
+  left, an "Unlock all themes" button, lock icons when nothing is free, and Restore.
+- Local testing: `ios/StowawayStoreKit.storekit`, referenced from the run scheme.
+  DEBUG `-resetThemeTrial` resets the counter and daily flag.
+- No "free" or "forever" promise about the app as a whole anywhere in the UI.
 
 ## Themed hunts (1.1)
 
@@ -85,10 +94,9 @@ phone; nothing new is uploaded.
   challenges stay theme-less. Summary and the in-game bar show the theme.
 - Daily hunt: one theme per day, chosen from the playable ones and stored with
   the date; "Today's hunt" card on Home, "Themes" screen with a card per theme.
-- Paywall-ready: `PhotoTheme.tier` (free: pets, beach, food, nature,
-  favourites, onThisDay; pro: the rest) and `ThemeAccess.isUnlocked(_:)`, which
-  returns true for everything for now; every themed Play goes through it. No
-  lock, price or "Pro" text in the UI.
+- Access: see "In-app purchase" above. On this day shows the photo's year next to
+  the theme name in the game bar and under each summary crop (PHAsset creationDate,
+  carried on `PhotoRef`, kept per round in `GameSession`).
 - DEBUG launch arguments: `-themeDebug` (prints identifiers kept/dropped, index
   progress, counts), `-demoThemes themes|home` (staged screens).
 

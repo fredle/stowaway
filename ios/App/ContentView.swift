@@ -7,6 +7,7 @@ struct ContentView: View {
     @EnvironmentObject private var coordinator: ShareCoordinator
     @EnvironmentObject private var library: PhotoLibrary
     @EnvironmentObject private var themes: ThemeModel
+    @EnvironmentObject private var purchases: Store
     #if DEBUG
     @EnvironmentObject private var store: GameStore
     #endif
@@ -25,6 +26,8 @@ struct ContentView: View {
                 } else {
                     NavigationStack { ThemesView() }
                 }
+            } else if ProcessInfo.processInfo.arguments.contains("-demoPaywallPrice") {
+                PaywallView(request: Store.PaywallRequest(theme: nil, isDailyHunt: false))
             } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-demo"), at + 1 < ProcessInfo.processInfo.arguments.count, ProcessInfo.processInfo.arguments[at + 1] == "collection" {
                 NavigationStack { CollectionGridView() }
             } else {
@@ -41,6 +44,13 @@ struct ContentView: View {
         .onChange(of: library.access) { _, _ in syncThemes() }
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
+        .sheet(item: $purchases.paywallRequest) { request in
+            PaywallView(request: request)
+                .environmentObject(purchases)
+                .environmentObject(session)
+                .preferredColorScheme(.dark)
+                .tint(Theme.accent)
+        }
         .overlay {
             if coordinator.isLoading {
                 ZStack {

@@ -3,7 +3,14 @@ import UIKit
 
 enum PhotoAccess { case unknown, granted, limited, denied }
 
-struct PhotoRef: Hashable { let localIdentifier: String }
+struct PhotoRef: Hashable {
+    let localIdentifier: String
+    /// When the photo was taken; carried along for the On this day year. Not part of identity.
+    var creationDate: Date? = nil
+
+    static func == (lhs: PhotoRef, rhs: PhotoRef) -> Bool { lhs.localIdentifier == rhs.localIdentifier }
+    func hash(into hasher: inout Hasher) { hasher.combine(localIdentifier) }
+}
 
 /// Resumes a checked continuation at most once, whatever thread calls it.
 private final class PhotoLoadGate: @unchecked Sendable {
@@ -114,6 +121,7 @@ private final class PhotoLoadGate: @unchecked Sendable {
             }
         }
         var candidates: [(id: String, meta: PhotoMeta)] = []
+        var dates: [String: Date] = [:]
         for i in indexes {
             let asset = result.object(at: i)
             var meta = PhotoMeta()
@@ -124,6 +132,7 @@ private final class PhotoLoadGate: @unchecked Sendable {
             meta.isFavorite = asset.isFavorite
             meta.hasLocation = asset.location != nil
             candidates.append((asset.localIdentifier, meta))
+            if let date = asset.creationDate { dates[asset.localIdentifier] = date }
         }
 
         // Score 4 at a time, off the main thread; stop starting new ones after
@@ -178,11 +187,15 @@ private final class PhotoLoadGate: @unchecked Sendable {
         if refs.count < count {
             // Plain random from the whole library, as pickRandom would.
             for i in Array(0..<total).shuffled() where refs.count < count {
-                let ref = PhotoRef(localIdentifier: result.object(at: i).localIdentifier)
-                if used.insert(ref).inserted { refs.append(ref) }
+                let asset = result.object(at: i)
+                let ref = PhotoRef(localIdentifier: asset.localIdentifier)
+                if used.insert(ref).inserted {
+                    refs.append(ref)
+                    if let date = asset.creationDate { dates[asset.localIdentifier] = date }
+                }
             }
         }
-        return refs
+        return refs.map { PhotoRef(localIdentifier: $0.localIdentifier, creationDate: dates[$0.localIdentifier]) }
     }
 
     // MARK: - Themes

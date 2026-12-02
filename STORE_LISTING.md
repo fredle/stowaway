@@ -44,7 +44,8 @@ THEMED HUNTS
 Want a game from just one kind of photo? Pick a theme: pets, beach, food, nature, snow,
 city, sunsets, favourites, portraits, on this day, or last year. Stowaway sorts your photos
 into themes on your iPhone, in the background, and nothing is uploaded. A new featured
-hunt appears every day.
+hunt appears every day. Themes are unlocked with a one-time in-app purchase; try three themed
+games and one Today's hunt a day first. The normal game and friend challenges need no purchase.
 
 COLLECT THEM ALL
 Five species live in your photos: Moss, Ember, Plum, Dusk and Biscuit. The
@@ -96,6 +97,19 @@ hidden object,find it,seek,camera roll,photo game,spot,puzzle,casual,creature,zo
   after 30 days or when the user deletes it.
 - Analytics, advertising, crash-reporting SDKs: none.
 - Privacy policy URL: https://hunt.highbough.org/privacy
+
+## In-app purchase
+
+- Type: Non-consumable. Family Sharing: on.
+- Product ID: `org.highbough.stowaway.themes`
+- Reference name: Themes Unlock
+- Price: GBP 2.99 (tier set in App Store Connect; the app shows `displayPrice`)
+- Display name (English): Stowaway Themes
+- Description (English): Play every themed hunt as often as you like, forever.
+- Review note: "Locked theme -> paywall; use a sandbox account." After 3 themed games (plus
+  one free Today's hunt per day) tapping Play on a theme opens the paywall; buy with a sandbox
+  account. Restore purchases is on the paywall and at the bottom of the Themes screen.
+- Needs the Paid Apps Agreement active, and the product attached to the app version for review.
 
 ## Age rating notes
 

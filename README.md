@@ -24,6 +24,12 @@ the scenes: endless and personal.
 - At the end: score, found count, average find time and a zoomed crop of each
   hiding spot. A collection page shows the five species (Moss, Ember, Plum,
   Dusk, Biscuit); ones you have not found yet are silhouettes.
+- Themes are a paid unlock (StoreKit 2, non-consumable
+  `org.highbough.stowaway.themes`, Family Sharing). Free: the normal game,
+  friend challenges, 3 themed games in total and Today's hunt once a day.
+  Paywall, Restore purchases, `ios/StowawayStoreKit.storekit` for local tests
+  (wired into the run scheme). DEBUG launch argument `-resetThemeTrial`.
+- On this day shows the year each photo was taken (in-game bar and summary).
 - Haptics on find, miss and time-out. Dark theme, Dynamic Type supported.
 - 14 languages: English, German, French, Spanish, Italian, Portuguese, Dutch,
   Polish, Turkish, Russian, Japanese, Korean, Simplified and Traditional Chinese.
