@@ -29,6 +29,11 @@ targets:
       # Bundled sample photos (SAMPLE_PHOTOS.md), copied as a folder: SamplePhotos/sample-NN.jpg.
       - path: App/Resources/SamplePhotos
         type: folder
+      # Shared with the share extension: the App Group photo inbox.
+      - path: Shared
+    dependencies:
+      # Photos > Share > Stowaway (ShareExtension/), embedded in the app.
+      - target: StowawayShare
     info:
       path: App/Info.plist
       properties:
@@ -49,11 +54,18 @@ targets:
         FeedbackURL: "https://feedback.highbough.org/v1/feedback"
         # Origin of the challenge/share service (ShareClient.swift).
         ShareURL: "https://hunt.highbough.org"
+        # stowaway://shared?batch=<id>: the share extension opens the app on shared photos.
+        CFBundleURLTypes:
+          - CFBundleURLName: org.highbough.stowaway.shared
+            CFBundleURLSchemes: [stowaway]
     entitlements:
       path: App/Stowaway.entitlements
       properties:
         com.apple.developer.associated-domains:
           - applinks:hunt.highbough.org
+        # Where the share extension leaves shared photos (Shared/SharedInbox.swift).
+        com.apple.security.application-groups:
+          - group.org.highbough.stowaway
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.highbough.stowaway
@@ -64,6 +76,39 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+  # Share extension: accepts 1-10 photos from Photos (or any app's share sheet),
+  # copies them downscaled into the App Group and opens the app on them.
+  StowawayShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+      - path: Shared
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Stowaway
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, de, fr, es, it, pt, nl, pl, tr, ru, ja, ko, zh-Hans, zh-Hant]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 10
+    entitlements:
+      path: ShareExtension/StowawayShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.org.highbough.stowaway
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.highbough.stowaway.share
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        SUPPORTS_MACCATALYST: NO
 # Local StoreKit testing (Xcode run only; archives and TestFlight use the real store).
 schemes:
   Stowaway:

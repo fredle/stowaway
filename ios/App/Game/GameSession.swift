@@ -37,6 +37,11 @@ enum GamePhase: Equatable {
     @Published private(set) var glowing = false
     /// The current game uses the bundled sample photos, not the player's library.
     @Published private(set) var isSample = false
+    /// The current game uses photos the player handed in (share sheet or
+    /// "Choose photos"): every one of them, in order, no photo access.
+    @Published private(set) var isShared = false
+    /// The batch of the current shared game, for Play again.
+    private(set) var sharedBatch: SharedBatch?
 
     /// Length of a round in the current game, seconds.
     var roundSeconds: Double { difficulty.roundSeconds }
@@ -138,6 +143,30 @@ enum GamePhase: Equatable {
             return
         }
         roundCount = min(difficulty.photosPerGame, refs.count)
+        await advance(gen: gen)
+    }
+
+    /// A game on exactly the photos of one shared batch (1 to 10 rounds). Same
+    /// rules and scoring; found creatures join the collection, but the score
+    /// does not count for best, games or streak (the player chose the photos).
+    func startShared(_ batch: SharedBatch) async {
+        generation += 1
+        let gen = generation
+        cancelTasks()
+        resetState()
+        isShared = true
+        sharedBatch = batch
+        difficulty = Difficulty.stored
+        timeLeft = difficulty.roundSeconds
+        refs = batch.refs
+        roundCount = refs.count
+        phase = .preparing
+        SharedPhotos.markUsed(batch)
+        SharedPhotos.cleanUp(keeping: batch.id)
+        guard !refs.isEmpty else {
+            phase = .failed(.noPhotos)
+            return
+        }
         await advance(gen: gen)
     }
 
@@ -248,6 +277,8 @@ enum GamePhase: Equatable {
         glowing = false
         isDailyHunt = false
         isSample = false
+        isShared = false
+        sharedBatch = nil
         roundDates = [:]
     }
 
@@ -267,6 +298,8 @@ enum GamePhase: Equatable {
                 let loaded: UIImage?
                 if self.isSample {
                     loaded = await SamplePhotos.load(ref)
+                } else if self.isShared {
+                    loaded = await SharedPhotos.load(ref)
                 } else {
                     loaded = await self.library.load(ref)
                 }
@@ -347,7 +380,11 @@ enum GamePhase: Equatable {
 
     private func finishGame() {
         guard case .roundOver = phase else { return }
-        store.record(results: results, score: score, difficulty: difficulty)
+        if isShared {
+            for r in results where r.found { store.recordChallengeFound(r.species) }
+        } else {
+            store.record(results: results, score: score, difficulty: difficulty)
+        }
         phase = .finished
     }
 

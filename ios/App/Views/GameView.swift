@@ -18,6 +18,12 @@ struct GameView: View {
                     .foregroundStyle(Theme.secondary)
                     .padding(.bottom, 6)
             }
+            if session.isShared {
+                Label("shared.label", systemImage: "photo.badge.checkmark")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.secondary)
+                    .padding(.bottom, 6)
+            }
             if session.isSample {
                 Label("sample.label", systemImage: "photo")
                     .font(.caption.weight(.semibold))
@@ -217,8 +223,9 @@ struct GameView: View {
                 }
                 .buttonStyle(Theme.SecondaryButtonStyle())
             } else {
-                if found {
-                    ChallengeButtonView(round: round, foundSeconds: session.results.last?.seconds)
+                // Shared photos were chosen to be sent: offer it even after a miss.
+                if found || session.isShared {
+                    ChallengeButtonView(round: round, foundSeconds: found ? session.results.last?.seconds : nil)
                         .id(round.id)
                 }
                 Button {

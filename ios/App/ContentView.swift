@@ -5,6 +5,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var coordinator: ShareCoordinator
+    @EnvironmentObject private var shared: SharedPhotosCoordinator
     @EnvironmentObject private var library: PhotoLibrary
     @EnvironmentObject private var themes: ThemeModel
     @EnvironmentObject private var purchases: Store
@@ -53,13 +54,14 @@ struct ContentView: View {
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
+        .background { sharedPhotosPrompts }
         .overlay {
-            if coordinator.isLoading {
+            if coordinator.isLoading || shared.isImporting {
                 ZStack {
                     Color.black.opacity(0.55).ignoresSafeArea()
                     VStack(spacing: 12) {
                         ProgressView().controlSize(.large).tint(Theme.accent)
-                        Text("challenge.loading")
+                        Text(LocalizedStringKey(shared.isImporting ? "shared.loading" : "challenge.loading"))
                             .font(.headline)
                             .foregroundStyle(Theme.text)
                     }
@@ -121,12 +123,43 @@ struct ContentView: View {
                     session.debugStage(screen, rounds: rounds)
                 }
             }
+            // `-sharedBatch N`: N bundled sample photos arrive as if shared from Photos.
+            if let at = args.firstIndex(of: "-sharedBatch") {
+                let n = at + 1 < args.count ? Int(args[at + 1]) ?? 3 : 3
+                await shared.debugSimulateShare(count: n)
+            }
             // `-openLink <url>` opens a challenge link as if it was tapped.
             if let at = args.firstIndex(of: "-openLink"), at + 1 < args.count, let url = URL(string: args[at + 1]) {
                 coordinator.handle(url)
             }
         }
         #endif
+    }
+
+    /// Photos shared in during a game, and photos that could not be read.
+    private var sharedPhotosPrompts: some View {
+        Color.clear
+            .alert("shared.err.title",
+                   isPresented: $shared.failed) {
+                Button("common.ok", role: .cancel) {}
+            } message: {
+                Text("shared.err.message")
+            }
+            .confirmationDialog("challenge.leave.title",
+                                isPresented: Binding(get: { shared.pendingBatch != nil },
+                                                     set: { if !$0 { shared.cancelLeave() } }),
+                                titleVisibility: .visible) {
+                if let batch = shared.pendingBatch {
+                    Button("shared.leave.action", role: .destructive) {
+                        shared.confirmLeave(batch)
+                    }
+                }
+                Button("quit.keep", role: .cancel) {
+                    shared.cancelLeave()
+                }
+            } message: {
+                Text("shared.leave.message")
+            }
     }
 
     private func syncThemes() {

@@ -23,7 +23,7 @@ struct SummaryView: View {
     }
 
     private var isNewBest: Bool {
-        session.score > 0 && session.score == store.best(for: session.difficulty)
+        !session.isShared && session.score > 0 && session.score == store.best(for: session.difficulty)
     }
 
     private var averageText: String {
@@ -103,6 +103,8 @@ struct SummaryView: View {
                             await purchases.play(theme, isDailyHunt: false, in: session)
                         } else if session.isSample {
                             await session.startSamples()
+                        } else if let batch = session.sharedBatch {
+                            await session.startShared(batch)
                         } else {
                             await session.start()
                         }

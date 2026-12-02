@@ -41,6 +41,15 @@ the scenes: endless and personal.
   too-few-photos screens, and on Home once access has been refused. Same rounds, difficulty,
   scoring and collection; the game bar shows "Sample photo". Never triggers the permission prompt.
   DEBUG launch argument `-samples` starts a sample game.
+- Shared photos: Photos > Share > Stowaway (share extension `ios/ShareExtension/`, 1-10 images)
+  or "Choose photos to play" on Home (system picker, no permission) starts a game on exactly
+  those photos, one round each, with Challenge a friend on every round (even a miss). The
+  extension downscales to 2048 px with no EXIF/location into the App Group
+  `group.org.highbough.stowaway` (`ios/Shared/SharedInbox.swift`) and opens
+  `stowaway://shared?batch=<id>`; if the app switch does not happen, the app picks the batch
+  up when it next comes to the front. Found creatures join the collection; best score, games
+  and streak are untouched. Batches are deleted once played (or after 3 days). DEBUG launch
+  argument `-sharedBatch N` simulates a share of N sample photos.
 - Haptics on find, miss and time-out. Dark theme, Dynamic Type supported.
 - 14 languages: English, German, French, Spanish, Italian, Portuguese, Dutch,
   Polish, Turkish, Russian, Japanese, Korean, Simplified and Traditional Chinese.

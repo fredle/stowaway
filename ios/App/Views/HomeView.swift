@@ -7,6 +7,8 @@ struct HomeView: View {
     @EnvironmentObject private var book: ShareBook
     @EnvironmentObject private var themes: ThemeModel
     @EnvironmentObject private var library: PhotoLibrary
+    @EnvironmentObject private var shared: SharedPhotosCoordinator
+    @State private var showPicker = false
     @AppStorage(ShareClient.seenChallengeKey) private var seenChallenge = false
     @AppStorage(Difficulty.storageKey) private var difficultyRaw = Difficulty.normal.rawValue
 
@@ -48,6 +50,8 @@ struct HomeView: View {
                         }
                         .buttonStyle(Theme.SecondaryButtonStyle())
                     }
+
+                    choosePhotos
 
                     difficultyPicker
 
@@ -122,11 +126,37 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { FeedbackButton() }
             }
+            .sheet(isPresented: $showPicker) {
+                SharedPhotoPicker { results in
+                    showPicker = false
+                    shared.importPicked(results)
+                }
+                .ignoresSafeArea()
+            }
         }
     }
 }
 
 extension HomeView {
+    /// "Choose photos": play on exactly the photos picked (no library access
+    /// needed), with a hint that Photos' Share button does the same.
+    private var choosePhotos: some View {
+        VStack(spacing: 6) {
+            Button {
+                showPicker = true
+            } label: {
+                Label("shared.choose", systemImage: "photo.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(Theme.SecondaryButtonStyle())
+            .disabled(shared.isImporting)
+            Text("shared.chooseHint")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
     /// Easy / Normal / Hard under Play, saved on the device.
     private var difficultyPicker: some View {
         VStack(spacing: 6) {
