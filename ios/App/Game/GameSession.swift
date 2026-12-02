@@ -74,7 +74,7 @@ enum GamePhase: Equatable {
             return
         }
 
-        let picked = await library.pickRandom(count: GameRules.photosPerGame + 4)
+        let picked = await library.pickSmart(count: GameRules.photosPerGame + 4)
         guard gen == generation else { return }
         guard !picked.isEmpty else {
             phase = .failed(.noPhotos)

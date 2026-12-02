@@ -15,6 +15,8 @@ struct ContentView: View {
             #if DEBUG
             if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-stowawayImg"), at + 1 < ProcessInfo.processInfo.arguments.count, case let paths = ProcessInfo.processInfo.arguments[at + 1] {
                 DebugHidingView(paths: paths.split(separator: ",").map(String.init))
+            } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-scorePhotos"), at + 1 < ProcessInfo.processInfo.arguments.count, case let paths = ProcessInfo.processInfo.arguments[at + 1] {
+                DebugScoreView(paths: paths.split(separator: ",").map(String.init))
             } else if let at = ProcessInfo.processInfo.arguments.firstIndex(of: "-demo"), at + 1 < ProcessInfo.processInfo.arguments.count, ProcessInfo.processInfo.arguments[at + 1] == "collection" {
                 NavigationStack { CollectionGridView() }
             } else {
@@ -120,6 +122,37 @@ struct ContentView: View {
 }
 
 #if DEBUG
+/// `-scorePhotos a.jpg,b.jpg`: lists each file with its smart-pick score.
+private struct DebugScoreView: View {
+    let paths: [String]
+    @State private var lines: [String] = ["scoring"]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(.caption.monospaced()).foregroundStyle(.white)
+                }
+            }
+            .padding()
+        }
+        .task {
+            var out: [String] = []
+            for path in paths {
+                let name = (path as NSString).lastPathComponent
+                guard let image = UIImage(contentsOfFile: path) else {
+                    out.append("\(name): unreadable")
+                    continue
+                }
+                let s = await Task.detached { PhotoScorer.score(image: image) }.value
+                out.append(String(format: "%@: score %.2f reject %@ (%@)", name, s.score, s.reject ? "YES" : "no", s.reason))
+            }
+            for line in out { print("SCORE " + line) }
+            lines = out
+        }
+    }
+}
+
 /// Simulator smoke test for the hiding code: set STOWAWAY_IMG to image file
 /// paths (comma-separated) and each is shown with its creature and a ring
 /// around the tap target.
