@@ -38,10 +38,17 @@ targets:
         # Standard HTTPS only: skips the per-build "Missing Compliance" question.
         ITSAppUsesNonExemptEncryption: false
         # Read-only photo access; localised in App/InfoPlist.xcstrings.
-        NSPhotoLibraryUsageDescription: Stowaway hides a creature in your own photos so you can hunt for it. Your photos stay on your phone and are never uploaded.
+        NSPhotoLibraryUsageDescription: Stowaway hides a creature in your own photos so you can hunt for it. Your photos stay on your phone unless you choose to share one.
         CFBundleLocalizations: [en, de, fr, es, it, pt, nl, pl, tr, ru, ja, ko, zh-Hans, zh-Hant]
         # Where FeedbackButton sends notes (Feedback.swift); empty hides it.
         FeedbackURL: "https://feedback.highbough.org/v1/feedback"
+        # Origin of the challenge/share service (ShareClient.swift).
+        ShareURL: "https://hunt.highbough.org"
+    entitlements:
+      path: App/Stowaway.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:hunt.highbough.org
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.highbough.stowaway

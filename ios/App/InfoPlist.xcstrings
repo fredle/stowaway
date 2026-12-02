@@ -96,85 +96,85 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway hides a creature in your own photos so you can hunt for it. Your photos stay on your phone and are never uploaded."
+            "value": "Stowaway hides a creature in your own photos so you can hunt for it. Your photos stay on your phone unless you choose to share one."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway versteckt ein Wesen in deinen eigenen Fotos, damit du es suchen kannst. Deine Fotos bleiben auf deinem Handy und werden nie hochgeladen."
+            "value": "Stowaway versteckt ein Wesen in deinen eigenen Fotos, damit du es suchen kannst. Deine Fotos bleiben auf deinem Handy, es sei denn, du teilst eines."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway cache une créature dans vos propres photos pour que vous la cherchiez. Vos photos restent sur votre téléphone et ne sont jamais envoyées."
+            "value": "Stowaway cache une créature dans vos propres photos pour que vous la cherchiez. Vos photos restent sur votre téléphone, sauf si vous choisissez d'en partager une."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway esconde una criatura en tus propias fotos para que la busques. Tus fotos se quedan en tu teléfono y nunca se suben."
+            "value": "Stowaway esconde una criatura en tus propias fotos para que la busques. Tus fotos se quedan en tu teléfono, a menos que elijas compartir una."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway nasconde una creatura nelle tue foto perché tu possa cercarla. Le tue foto restano sul telefono e non vengono mai caricate."
+            "value": "Stowaway nasconde una creatura nelle tue foto perché tu possa cercarla. Le tue foto restano sul telefono, a meno che tu non scelga di condividerne una."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Stowaway esconde uma criatura nas suas próprias fotos para você procurá-la. Suas fotos ficam no celular e nunca são enviadas."
+            "value": "O Stowaway esconde uma criatura nas suas próprias fotos para você procurá-la. Suas fotos ficam no celular, a menos que você escolha compartilhar uma."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway verstopt een wezentje in je eigen foto's zodat je het kunt zoeken. Je foto's blijven op je telefoon en worden nooit geüpload."
+            "value": "Stowaway verstopt een wezentje in je eigen foto's zodat je het kunt zoeken. Je foto's blijven op je telefoon, tenzij je ervoor kiest er een te delen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway chowa stworka w twoich własnych zdjęciach, żebyś mógł go szukać. Twoje zdjęcia zostają na telefonie i nigdy nie są przesyłane."
+            "value": "Stowaway chowa stworka w twoich własnych zdjęciach, żebyś mógł go szukać. Twoje zdjęcia zostają na telefonie, chyba że zdecydujesz się udostępnić jedno."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway, aramanız için yaratığı kendi fotoğraflarınızın içine saklar. Fotoğraflarınız telefonunuzda kalır ve asla yüklenmez."
+            "value": "Stowaway, aramanız için yaratığı kendi fotoğraflarınızın içine saklar. Fotoğraflarınız, birini paylaşmayı seçmediğiniz sürece telefonunuzda kalır."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway прячет зверька в ваших собственных фотографиях, чтобы вы его искали. Фотографии остаются на телефоне и никогда не загружаются."
+            "value": "Stowaway прячет зверька в ваших собственных фотографиях, чтобы вы его искали. Фотографии остаются на телефоне, пока вы сами не решите поделиться одной из них."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowawayは、あなたの写真の中に生き物を隠して探してもらうために写真を使います。写真はiPhone内にとどまり、アップロードされることはありません。"
+            "value": "Stowawayはあなた自身の写真に生きものを隠し、あなたがそれを探して遊べるようにします。写真はiPhoneの中に残り、共有するのはあなたが選んだ1枚だけです。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway는 사용자가 찾을 수 있도록 사진 속에 생명체를 숨깁니다. 사진은 휴대폰에만 있으며 업로드되지 않습니다."
+            "value": "Stowaway는 내 사진 속에 생물을 숨겨서 찾아볼 수 있게 해요. 사진은 직접 공유하기로 선택하지 않는 한 휴대폰에 그대로 있어요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway 会把小生物藏进你自己的照片里供你寻找。你的照片只保存在手机上，绝不会被上传。"
+            "value": "Stowaway 会把小生物藏进你自己的照片里，让你来找。你的照片会留在手机上，除非你选择分享其中一张。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stowaway 會把小生物藏進你自己的照片裡供你尋找。你的照片只保留在手機上，絕不會被上傳。"
+            "value": "Stowaway 會把小生物藏進你自己的照片裡，讓你來找。你的照片會留在手機上，除非你選擇分享其中一張。"
           }
         }
       }

@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 struct ContentView: View {
     @EnvironmentObject private var session: GameSession
+    @EnvironmentObject private var coordinator: ShareCoordinator
 
     var body: some View {
         ZStack {
@@ -21,10 +22,52 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.2), value: session.phase)
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
+        .overlay {
+            if coordinator.isLoading {
+                ZStack {
+                    Color.black.opacity(0.55).ignoresSafeArea()
+                    VStack(spacing: 12) {
+                        ProgressView().controlSize(.large).tint(Theme.accent)
+                        Text("challenge.loading")
+                            .font(.headline)
+                            .foregroundStyle(Theme.text)
+                    }
+                    .padding(24)
+                    .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
+                }
+            }
+        }
+        .alert("challenge.err.title",
+               isPresented: Binding(get: { coordinator.problemMessage != nil },
+                                    set: { if !$0 { coordinator.problemMessage = nil } })) {
+            Button("common.ok", role: .cancel) {}
+        } message: {
+            Text(coordinator.problemMessage ?? "")
+        }
+        .confirmationDialog("challenge.leave.title",
+                            isPresented: Binding(get: { coordinator.pendingID != nil },
+                                                 set: { if !$0 { coordinator.pendingID = nil } }),
+                            titleVisibility: .visible) {
+            if let id = coordinator.pendingID {
+                Button("challenge.leave.action", role: .destructive) {
+                    coordinator.confirmLeave(id: id)
+                }
+            }
+            Button("quit.keep", role: .cancel) {
+                coordinator.cancelLeave()
+            }
+        } message: {
+            Text("challenge.leave.message")
+        }
         #if DEBUG
         // Simulator smoke test: `-autoplay` starts a game without a tap.
         .task {
-            if ProcessInfo.processInfo.arguments.contains("-autoplay") { await session.start() }
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-autoplay") { await session.start() }
+            // `-openLink <url>` opens a challenge link as if it was tapped.
+            if let at = args.firstIndex(of: "-openLink"), at + 1 < args.count, let url = URL(string: args[at + 1]) {
+                coordinator.handle(url)
+            }
         }
         #endif
     }

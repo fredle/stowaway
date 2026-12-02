@@ -156,12 +156,43 @@ struct GameView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.text)
-            Button {
-                Task { await session.next() }
-            } label: {
-                Text(LocalizedStringKey(isLast ? "game.results" : "game.next"))
+            if let context = session.challenge {
+                if let sender = context.senderSeconds {
+                    let who = context.senderName.isEmpty ? Theme.loc("challenge.friend") : context.senderName
+                    Text(Theme.format("challenge.senderTime", who, sender))
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                Text("challenge.resultSent")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondary)
+                    .multilineTextAlignment(.center)
+                Button {
+                    Task { await session.start() }
+                } label: {
+                    Text("challenge.playFull")
+                }
+                .buttonStyle(Theme.PrimaryButtonStyle())
+                Button {
+                    session.quit()
+                } label: {
+                    Text("challenge.done")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(Theme.SecondaryButtonStyle())
+            } else {
+                if found {
+                    ChallengeButtonView(round: round, foundSeconds: session.results.last?.seconds)
+                        .id(round.id)
+                }
+                Button {
+                    Task { await session.next() }
+                } label: {
+                    Text(LocalizedStringKey(isLast ? "game.results" : "game.next"))
+                }
+                .buttonStyle(Theme.PrimaryButtonStyle())
             }
-            .buttonStyle(Theme.PrimaryButtonStyle())
         }
         .padding(16)
         .background(Theme.card.opacity(0.96), in: RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))

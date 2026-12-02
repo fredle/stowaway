@@ -45,6 +45,20 @@ scenes: endless, free, and personal. A working web prototype of the hiding is in
 - No network use apart from the optional feedback note.
 - No bundled depth model in 1.0 (the code leaves a slot for one, see CONTRACT.md).
 
+## Later: in-app purchases (not in 1.0)
+
+The owner wants a paywall later, so 1.0 must not close that door:
+
+- No "free", "no purchases" or "forever" promises in the app, listing or site.
+  "No ads, no tracking" is fine.
+- Game limits live in `GameRules`; starting a normal game goes through one
+  `GameSession.start()`, so a daily free-game limit can gate it in one place.
+- Playing a friend's challenge is a separate path and stays free: it is how
+  new players arrive.
+- Likely shape (to decide then): a few free games a day, Pro unlock (StoreKit 2,
+  non-consumable or yearly) for unlimited games, extra creature sets and harder
+  modes. Needs the Paid Apps Agreement in App Store Connect first.
+
 ## Evidence of demand
 
 - Hidden-object is a top-grossing casual genre (June's Journey and others).

@@ -32,6 +32,14 @@ import Foundation
         }
     }
 
+    /// A creature found in a friend's challenge: counts for the collection only.
+    func recordChallengeFound(_ species: Species) {
+        var counts = found
+        counts[species.id, default: 0] += 1
+        found = counts
+        defaults.set(found, forKey: foundKey)
+    }
+
     func record(results: [RoundResult], score: Int) {
         gamesPlayed += 1
         if score > bestScore { bestScore = score }

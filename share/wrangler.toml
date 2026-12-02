@@ -1,0 +1,12 @@
+name = "stowaway-share"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+routes = [{ pattern = "hunt.highbough.org", custom_domain = true }]
+
+[[r2_buckets]]
+binding = "SHARES"
+bucket_name = "stowaway-shares"
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "8be051c5d3d54a3187d61a2efdf984fe"

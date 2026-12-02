@@ -13,6 +13,7 @@ struct SummaryView: View {
         let id = UUID()
         let image: UIImage?
         let result: RoundResult
+        let round: PreparedRound
     }
 
     private var foundResults: [RoundResult] {
@@ -139,6 +140,8 @@ struct SummaryView: View {
                         .lineLimit(1)
                 }
             }
+            ChallengeButtonView(round: item.round, foundSeconds: item.result.found ? item.result.seconds : nil)
+                .font(.footnote)
         }
     }
 
@@ -149,7 +152,7 @@ struct SummaryView: View {
         let rounds = session.finishedRounds
         var items: [CropItem] = []
         for index in 0..<min(results.count, rounds.count) {
-            items.append(CropItem(image: SummaryView.crop(rounds[index]), result: results[index]))
+            items.append(CropItem(image: SummaryView.crop(rounds[index]), result: results[index], round: rounds[index]))
         }
         crops = items
     }

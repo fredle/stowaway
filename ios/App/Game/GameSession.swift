@@ -25,6 +25,9 @@ enum GamePhase: Equatable {
     @Published private(set) var hintCentre: CGPoint?
     /// Wrong taps in the whole game; increments on every miss.
     @Published private(set) var missCount: Int = 0
+    /// Non-nil while playing a friend's challenge link (a one-round game that
+    /// does not touch best score or streak).
+    @Published private(set) var challenge: ShareChallengeContext?
 
     private let library: PhotoLibrary
     private let store: GameStore
@@ -121,7 +124,28 @@ enum GamePhase: Equatable {
         hintCentre = CGPoint(x: cx, y: cy)
     }
 
+    /// Plays one prepared round from a challenge link. A separate path from
+    /// `start()`: no photo access, no library, nothing recorded except the
+    /// found species. Any game in progress is abandoned.
+    func startChallenge(round built: PreparedRound, context: ShareChallengeContext) {
+        generation += 1
+        cancelTasks()
+        resetState()
+        challenge = context
+        roundCount = 1
+        roundsBuilt = 1
+        round = built
+        roundIndex = 0
+        timeLeft = GameRules.roundSeconds
+        phase = .playing
+        startTimer(gen: generation)
+    }
+
     func next() async {
+        if challenge != nil {
+            quit()
+            return
+        }
         guard case .roundOver = phase else { return }
         let gen = generation
         if roundIndex + 1 >= roundCount {
@@ -155,6 +179,7 @@ enum GamePhase: Equatable {
         finishedRounds = []
         hintCentre = nil
         missCount = 0
+        challenge = nil
     }
 
     private func cancelTasks() {
@@ -223,6 +248,16 @@ enum GamePhase: Equatable {
         score += points
         results.append(RoundResult(found: found, seconds: seconds, points: points, species: round.target.species))
         finishedRounds.append(round)
+        if let challenge = challenge {
+            // Challenge rounds count the species but not score or streak.
+            if found { store.recordChallengeFound(round.target.species) }
+            ShareClient.markChallengeSeen()
+            let id = challenge.id
+            let name = ShareClient.firstName
+            Task {
+                _ = try? await ShareClient.postResult(id: id, name: name, found: found, seconds: seconds)
+            }
+        }
         phase = .roundOver(found: found)
     }
 

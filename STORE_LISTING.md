@@ -17,9 +17,9 @@ Hunt creatures in your photos
 
 ## Promotional text (170 characters at most)
 
-A tiny creature is hiding in your own camera roll. Zoom in, spot it before the 30 second timer ends, and collect all five species. Your photos never leave your phone.
+A tiny creature is hiding in your own camera roll. Zoom in, spot it before the 30 second timer ends, and challenge a friend to find it too. Your photos stay yours.
 
-(166 characters)
+(163 characters)
 
 ## Description
 
@@ -49,9 +49,16 @@ AFTER EVERY GAME
 See your score, how many creatures you found and your average time, plus a close-up
 of every hiding spot so you can see how sneaky they were.
 
+CHALLENGE A FRIEND
+Found one? Tap Challenge a friend. Only that one finished picture is uploaded, with no
+location, and your friend gets a link. They can play it right in their browser, or in
+the app, and send back their first name and time. Challenges are deleted after 30 days,
+or sooner when you delete them under My challenges.
+
 PRIVATE BY DESIGN
-Everything happens on your iPhone. Your photos are never uploaded, copied or shared,
-and there are no accounts, ads or tracking. Works with full or limited photo access.
+Your photos stay on your phone unless you choose to share one. Hiding the creatures
+happens on your iPhone, and there are no accounts, ads or tracking. Works with full or
+limited photo access.
 
 Available in English, German, French, Spanish, Italian, Portuguese, Dutch, Polish,
 Turkish, Russian, Japanese, Korean, Simplified Chinese and Traditional Chinese.
@@ -70,22 +77,28 @@ hidden object,find it,seek,camera roll,photo game,spot,puzzle,casual,creature,zo
 
 ## App Privacy (privacy label answers)
 
-- Data collected: Other User Content (the optional feedback note typed by the user)
-  only. Select "Customer Support" as the purpose.
-- Linked to the user: No. The note is sent anonymously; no account, name, email or
+- Data collected: Photos or Videos (the one finished round picture the user chooses to
+  share as a challenge) and Other User Content (the optional first name shown to
+  friends, and the first name a friend sends back). Purpose for both: App Functionality.
+- Also collected: Customer Support (the optional feedback note typed by the user), purpose
+  App Functionality.
+- Linked to the user: No, for all of the above. There is no account; no name, email or
   device identifier is attached.
 - Used for tracking: No. No data is used to track the user across apps or sites.
-- Photos: read on the device only, never transmitted. Photo access is not "collected"
-  under Apple's definition because it never leaves the device.
+- Photos from the library are read on the device only. Only a picture the user explicitly
+  shares is uploaded (re-encoded as a new JPEG, so no EXIF or location), and it is deleted
+  after 30 days or when the user deletes it.
 - Analytics, advertising, crash-reporting SDKs: none.
-- Privacy policy URL: a page on the Highbough site is needed before submission (not created yet).
+- Privacy policy URL: https://hunt.highbough.org/privacy
 
 ## Age rating notes
 
-- 4+. No violence (the creature is only found, never hurt), no user-generated content
-  shared with others, no web access, no gambling, no in-app purchases, no ads.
-- Unrestricted web access: No. The app uses your own photos privately; nothing is shared.
-- Does not collect or show user-generated content to other users.
+- 4+ candidate. No violence (the creature is only found, never hurt), no gambling, no ads.
+- Unrestricted web access: No. Friends open a challenge link in their own browser.
+- User-generated content: the user can share one of their own pictures by link; there is
+  no chat, no comments and no public feed. The only free text is an optional first name.
+  Challenges can be reported from the web page and a reported challenge is hidden at once.
+  Answer the age-rating questionnaire accordingly.
 
 ## Screenshot ideas (6.9" iPhone)
 

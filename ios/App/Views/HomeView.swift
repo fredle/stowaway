@@ -4,6 +4,8 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var session: GameSession
     @EnvironmentObject private var store: GameStore
+    @EnvironmentObject private var book: ShareBook
+    @AppStorage(ShareClient.seenChallengeKey) private var seenChallenge = false
 
     var body: some View {
         NavigationStack {
@@ -44,6 +46,21 @@ struct HomeView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(Theme.SecondaryButtonStyle())
+
+                    if !book.entries.isEmpty {
+                        NavigationLink {
+                            MyChallengesView()
+                        } label: {
+                            Label("home.challenges", systemImage: "person.2")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(Theme.SecondaryButtonStyle())
+                    } else if !seenChallenge {
+                        Text("home.challengeHint")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.secondary)
+                            .multilineTextAlignment(.center)
+                    }
 
                     Label("home.privacy", systemImage: "lock.fill")
                         .font(.footnote)
