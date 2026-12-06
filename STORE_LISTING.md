@@ -103,6 +103,7 @@ hidden object,find it,seek,camera roll,photo game,spot,puzzle,casual,creature,zo
   after 30 days or when the user deletes it.
 - Analytics, advertising, crash-reporting SDKs: none.
 - Privacy policy URL: https://hunt.highbough.org/privacy
+- Support URL: https://hunt.highbough.org/support (page added to the share Worker, needs `wrangler deploy` in share/; email support@highbough.org)
 
 ## In-app purchase
 

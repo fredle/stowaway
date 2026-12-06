@@ -198,6 +198,9 @@ test('static routes and errors', async () => {
   assert.equal((await call(env, '/')).status, 200);
   const p = await call(env, '/privacy', { headers: { 'Accept-Language': 'ja' } });
   assert.match(await p.text(), /<html lang="ja">/);
+  const s = await call(env, '/support', { headers: { 'Accept-Language': 'de' } });
+  assert.equal(s.status, 200);
+  assert.match(await s.text(), /support@highbough\.org/);
   assert.equal((await call(env, '/c/short')).status, 404);
   assert.equal((await call(env, '/c/abcdefgh')).status, 404);
   assert.equal((await call(env, '/api/challenges/abcdefgh')).status, 404);

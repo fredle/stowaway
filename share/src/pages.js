@@ -123,7 +123,7 @@ function storeBtn(lang, big = true, platform = 'other') {
   return `<a class="btn primary${big ? ' big' : ''}" href="${esc(url)}">${esc(t(lang, 'cta'))}</a>`;
 }
 function footer(lang) {
-  return `<div class="foot"><a href="/privacy">${esc(t(lang, 'privacy'))}</a><a href="mailto:support@highbough.org">support@highbough.org</a></div>`;
+  return `<div class="foot"><a href="/privacy">${esc(t(lang, 'privacy'))}</a><a href="/support">${esc(t(lang, 'supTitle'))}</a><a href="mailto:support@highbough.org">support@highbough.org</a></div>`;
 }
 
 export function landingPage(lang, nonce, platform) {
@@ -159,6 +159,17 @@ ${paras}
 ${storeBtn(lang, false, platform)}
 </main>`;
   return layout({ lang, title: `${t(lang, 'privTitle')} - ${t(lang, 'appName')}`, nonce, body });
+}
+
+export function supportPage(lang, nonce, platform) {
+  const body = `<main class="doc">
+<div class="brand"><img class="logo" src="/logo.png" width="72" height="72" alt=""><span>${esc(t(lang, 'appName'))}</span></div>
+<h1>${esc(t(lang, 'supTitle'))}</h1>
+<p>${esc(t(lang, 'supText'))}</p>
+<p><a href="mailto:support@highbough.org">support@highbough.org</a></p>
+${storeBtn(lang, false, platform)}
+</main>`;
+  return layout({ lang, title: `${t(lang, 'supTitle')} - ${t(lang, 'appName')}`, nonce, body });
 }
 
 export function challengePage(lang, meta, id, nonce, platform = 'other') {

@@ -7,7 +7,7 @@ import {
 import { pickLang } from './i18n.js';
 import { LOGO_144, LOGO_180, LOGO_48 } from './logo.js';
 import {
-  makeNonce, htmlResponse, landingPage, privacyPage, challengePage, expiredPage, notFoundPage,
+  makeNonce, htmlResponse, landingPage, privacyPage, supportPage, challengePage, expiredPage, notFoundPage,
 } from './pages.js';
 
 const AASA = { applinks: { details: [{ appIDs: ['R53MF3F498.org.highbough.stowaway'], components: [{ '/': '/c/*' }] }] } };
@@ -319,6 +319,7 @@ export async function handle(request, env) {
     return new Response(null, { status: 302, headers: { location: '/c/' + m, 'cache-control': 'no-store' } });
   }
   if (path === '/') return method === 'GET' ? simplePage(request, landingPage) : methodNotAllowed('GET');
+  if (path === '/support') return method === 'GET' ? simplePage(request, supportPage) : methodNotAllowed('GET');
   if (path === '/privacy') return method === 'GET' ? simplePage(request, privacyPage) : methodNotAllowed('GET');
 
   if (path.startsWith('/api/')) return err(404, 'not_found');
