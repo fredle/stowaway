@@ -4,7 +4,7 @@ export const ORIGIN = 'https://hunt.highbough.org';
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6841965560';
 export const APP_ID = '6841965560';
 /** Google Play listing. Empty until the Android app is published; Android visitors then see no store button. */
-export const PLAY_STORE_URL = '';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=org.highbough.stowaway';
 export const SPECIES = ['moss', 'ember', 'plum', 'dusk', 'biscuit'];
 export const MAX_IMAGE = 2 * 1024 * 1024;
 export const MAX_TEASER = 600 * 1024;

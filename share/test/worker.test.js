@@ -298,13 +298,13 @@ test('page: store button matches the device', async () => {
   const ios = await get('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1');
   assert.ok(ios.includes('id="storeBtn" href="https://apps.apple.com/app/id6841965560"'));
   assert.match(ios, /id="passBtn"/);
-  // Android is not on Google Play yet: no App Store button, an honest note, and passing the hunt on is the main button
+  // Android is on Google Play: the Play button, never the App Store link
+  const play = 'https://play.google.com/store/apps/details?id=org.highbough.stowaway';
   const android = await get('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36');
   assert.ok(!android.includes('apps.apple.com'));
-  assert.ok(!android.includes('id="storeBtn"'));
-  assert.match(android, /Android is on its way/);
-  assert.match(android, /class="btn big primary" id="passBtn"/);
-  assert.ok(!(await get('Android', '/')).includes('apps.apple.com'));
+  assert.ok(android.includes(`id="storeBtn" href="${play}"`));
+  assert.doesNotMatch(android, /Android is on its way/);
+  assert.ok((await get('Android', '/')).includes(play));
   // the dare with the sender's time is on the first screen and in the link preview
   assert.ok(ios.includes('<p class="dare">Freddie found it in 6.2 s. Can you beat that?</p>'));
   assert.ok(ios.includes('<meta property="og:description" content="Freddie hid Plum in a photo. Freddie found it in 6.2 s. Can you beat that?">'));
